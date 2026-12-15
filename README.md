@@ -29,9 +29,9 @@ The book is organized in six parts, moving from foundations to contest mastery:
 | I | Foundations | 1–3 |
 | II | Core Algorithms & Data Structures | 4–8 |
 | III | Problem-Solving Technique | 9–12 |
-| IV | Advanced Topics | 13–15 |
-| V | Contest Strategy & Teamwork | 16–18 |
-| VI | Practice & Training | 19–21 |
+| IV | Advanced Topics | 13–16 |
+| V | Contest Strategy & Teamwork | 17–19 |
+| VI | Practice & Training | 20–22 |
 | — | Appendices | A–E |
 
 The full table of contents, with per-chapter goals and topic lists, lives in
@@ -72,9 +72,10 @@ competitive/
 ## Status
 
 - [x] Project scaffolded
-- [x] Outline v1
+- [x] Outline v1 (now 22 chapters: geometry promoted to a full chapter, Ch. 16)
 - [x] Sample chapter draft — **Ch. 6 Data Structures** (`chapters/ch06_data_structures.md`, ~14,500 words; every cited problem inlined with definition + tested solution)
 - [x] Code harness — `code/ch06_data_structures/` (19 programs — 9 reference implementations + 10 problem solutions — **24/24 tests passing** via `./run_tests.sh`; every official example of every cited problem is a fixture)
+- [ ] **Ch. 7 Graph Algorithms** — in progress
 
 ### Decisions locked so far
 
@@ -83,3 +84,5 @@ competitive/
   one-line hints inline and solution sketches at the end.
 - **Book example discipline:** every worked example in a chapter is checked against a
   runnable program or test fixture before publication.
+- **Geometry:** a full chapter (**Ch. 16 Computational Geometry**), not folded into
+  Advanced Techniques. Chapters 17–22 renumbered accordingly.

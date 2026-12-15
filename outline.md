@@ -173,11 +173,23 @@ Each chapter below lists: **Goal** (what the reader walks away able to do),
 - Numerical methods: ternary search on functions, real-number precision 🔴
 - Meeting-point strategy: knowing *when* a hard topic is actually needed
 
+### Chapter 16 · Computational Geometry
+**Goal:** Handle the geometry toolkit ICPC loves — and keep floating-point error under control.
+**Topics:**
+- Precision discipline: integer-first thinking, epsilon strategy, when to switch to exact arithmetic 🔴
+- Fundamentals: dot & cross products, distances, point-on-segment and point-in-polygon tests 🟢🟡
+- Line and segment intersection (proper & improper), parametric forms 🟡
+- Polygon area (shoelace), centroid, convexity tests 🟡
+- Convex hull: Andrew's monotone chain; hull diameter & width via rotating calipers 🔴
+- Circle geometry: line–circle intersection, tangent lines, arc lengths 🟡
+- Sweeping & angular sorting: closest-pair-style reasoning 🟡
+- Hybrid grid/geometry problems; choosing the right primitive under contest pressure 🔴
+
 ---
 
 ## Part V — Contest Strategy & Teamwork
 
-### Chapter 16 · ICPC Team Dynamics
+### Chapter 17 · ICPC Team Dynamics
 **Goal:** Operate as a unit, not three individuals.
 **Topics:**
 - Roles: primary keyboarder, algorithm lead, verifier/researcher (and how they rotate)
@@ -186,7 +198,7 @@ Each chapter below lists: **Goal** (what the reader walks away able to do),
 - Managing conflict, momentum, and morale across 5 hours
 - Team drills that build instincts (pair programming, blind keyboarding)
 
-### Chapter 17 · Contest Strategy & Time Management
+### Chapter 18 · Contest Strategy & Time Management
 **Goal:** Spend 5 hours where they earn the most points.
 **Topics:**
 - The opening scan: reading every problem, ranking by difficulty/payoff
@@ -195,7 +207,7 @@ Each chapter below lists: **Goal** (what the reader walks away able to do),
 - Time budgeting across the contest; pacing and checkpoints
 - Debugging efficiently: binary-search debugging, minimal reproducers, reading test data
 
-### Chapter 18 · Implementation Under Pressure
+### Chapter 19 · Implementation Under Pressure
 **Goal:** Ship correct code fast, without last-minute disasters.
 **Topics:**
 - Writing robust code quickly: defensive habits, named constants, edge-case lists
@@ -208,7 +220,7 @@ Each chapter below lists: **Goal** (what the reader walks away able to do),
 
 ## Part VI — Practice & Training
 
-### Chapter 19 · Building a Practice Habit
+### Chapter 20 · Building a Practice Habit
 **Goal:** Turn practice into durable skill.
 **Topics:**
 - Choosing problems by rating band (don't grind problems you can't grow from)
@@ -217,7 +229,7 @@ Each chapter below lists: **Goal** (what the reader walks away able to do),
 - Upsolving discipline and why it beats random grinding
 - Rating progression: what each band means and how to move up
 
-### Chapter 20 · Mock Contests & Training Plans
+### Chapter 21 · Mock Contests & Training Plans
 **Goal:** Simulate real contests and train systematically.
 **Topics:**
 - Running effective mock contests (format, rules, judging, post-mortems)
@@ -225,7 +237,7 @@ Each chapter below lists: **Goal** (what the reader walks away able to do),
 - Reviewing a contest: what went wrong, what to study next
 - A progression path from beginner → regional → world finals
 
-### Chapter 21 · Resources & Going Beyond
+### Chapter 22 · Resources & Going Beyond
 **Goal:** Keep learning after the book.
 **Topics:**
 - Problem archives: Codeforces, AtCoder, USACO, past ICPC regionals/world finals
@@ -246,12 +258,18 @@ Each chapter below lists: **Goal** (what the reader walks away able to do),
 
 ---
 
-## Open questions to settle before drafting
+## Decisions (settled during drafting)
 
-1. **Sample chapter first** — which chapter do we draft end-to-end to calibrate tone/depth?
-   (Suggested: **Ch. 6 Data Structures** or **Ch. 9 The Art of Modeling**.)
-2. **Problem sourcing** — cite real problems (Codeforces/AtCoder/ICPC archives) or write
-   original ones? (Real problems are more useful but need license/attribution care.)
-3. **Geometry** — ICPC loves computational geometry. Add it as a full chapter, or fold
-   the essentials into Ch. 15?
-4. **Code harness** — set up `code/` (Makefile + test runner) now, or after the first chapter?
+1. **Sample chapter** — ✅ drafted end-to-end as **Ch. 6 Data Structures** to
+   calibrate tone/depth (`chapters/ch06_data_structures.md` + `code/ch06_data_structures/`).
+2. **Problem sourcing** — ✅ mix of real cited problems (CSES / Codeforces /
+   LeetCode / AtCoder, links verified, statements paraphrased) **and** original
+   problems written for the book (OP x.y series), with one-line hints inline and
+   solution sketches at the end.
+3. **Geometry** — ✅ **a full chapter: Ch. 16 Computational Geometry** (not folded
+   into Advanced Techniques). Chapters after it were renumbered accordingly:
+   the book now has 22 chapters. Ch. 6's cross-references (to Chs. 13–15) are unaffected.
+4. **Code harness** — ✅ per-chapter folders under `code/` with a `run_tests.sh`
+   that compiles every `.cpp` (`-std=c++20 -O2 -Wall -Wextra`) and diffs against
+   `tests/*.in|.out` fixtures; plus `stress_tests/` (random-instance cross-checks
+   against brute-force oracles) for solutions whose logic is subtle.
