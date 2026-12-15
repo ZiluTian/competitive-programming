@@ -48,6 +48,13 @@ CHAPTERS = [
      "the modeling loop as a team ritual, constraints as clues, three full case "
      "studies from statement to proven solution.",
      "The algorithm is the easy part; the model is the problem."),
+    ("ch10_patterns.md", 10, "Common Problem-Solving Patterns",
+     "The recurring solution shapes of contest problems — two pointers, sliding "
+     "windows, prefix sums, event sweeps, greedy, meet in the middle, XOR tries, "
+     "subset enumeration — each as a compressed theorem with the precondition "
+     "that licenses it.",
+     "Pattern recognition is not magic; it is constraint-reading plus "
+     "precondition-checking, and it can be drilled."),
     ("ch16_computational_geometry.md", 16, "Computational Geometry",
      "Exact primitives — signed area, orientation test, monotone chain, calipers — "
      "with an arithmetic plan that cannot overflow and cannot lie.",
@@ -59,10 +66,11 @@ GROUPS = [
      "description": "Chapters 6–8 — the structures and algorithms every regional "
                     "assumes you know: data structures, graph algorithms, dynamic "
                     "programming."},
-    {"name": "Problem-Solving Technique", "label": "PART III", "ids": [4],
-     "description": "Chapter 9 — deciding what to reach for: modeling story problems "
-                    "into structures you already know."},
-    {"name": "Advanced Topics", "label": "PART IV", "ids": [5],
+    {"name": "Problem-Solving Technique", "label": "PART III", "ids": [4, 5],
+     "description": "Chapters 9–10 — deciding what to reach for: modeling story problems "
+                    "into structures you already know, and the recurring solution "
+                    "patterns with the preconditions that license them."},
+    {"name": "Advanced Topics", "label": "PART IV", "ids": [6],
      "description": "Chapter 16 — computational geometry with integer-first, exact "
                     "arithmetic."},
 ]
@@ -74,7 +82,7 @@ HOME = {
              "five-hour contests.",
     "coverFoot": "Concepts → Technique →<br>Strategy.",
     "aside": {"label": "Book status",
-              "text": "Five chapters complete (6–9 and 16), every worked example "
+              "text": "Six chapters complete (6–10 and 16), every worked example "
                       "fixture-tested against runnable code; the full 22-chapter plan "
                       "lives in outline.md."},
 }

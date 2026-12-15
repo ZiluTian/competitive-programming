@@ -1,0 +1,218 @@
+#!/usr/bin/env python3
+"""Stress test: all eight OP programs against independent oracles.
+
+op10_1 closest pair sum   : O(n^2) pair scan (signed values)
+op10_2 shortest run       : O(n^2) window scan (positives)
+op10_3 equilibrium indices: O(n^2) prefix/suffix re-derivation
+op10_4 minimum arrows     : endpoint-subset stabbing search (small coords)
+op10_5 range count        : per-query linear count
+op10_6 closest subset sum : full 2^n subset enumeration (n <= 12)
+op10_7 maximum xor subset : full 2^n subset enumeration (n <= 12)
+op10_8 k-th pair sum      : sorted all-pairs-sums list (n <= 30, small vals)
+
+Usage: python3 stress_ops.py [iterations]   (default 300)
+"""
+import random
+import sys
+
+from stress_lib import build, run, dump_failure
+
+ITERS = int(sys.argv[1]) if len(sys.argv) > 1 else 300
+
+# ------------------------------------------------------------- oracles
+
+def o_closest_pair(a, t):
+    return min(abs(a[i] + a[j] - t)
+               for i in range(len(a)) for j in range(i + 1, len(a)))
+
+
+def o_shortest_run(a, s):
+    best = -1
+    for i in range(len(a)):
+        tot = 0
+        for j in range(i, len(a)):
+            tot += a[j]
+            if tot >= s:
+                length = j - i + 1
+                if best == -1 or length < best:
+                    best = length
+                break
+    return best
+
+
+def o_equilibrium(a):
+    n = len(a)
+    cnt = 0
+    for i in range(n):
+        left = sum(a[:i])
+        right = sum(a[i + 1:])
+        if left == right:
+            cnt += 1
+    return cnt
+
+
+def o_arrows(segs):
+    """Minimum stabbing points; an optimal set sits on interval endpoints,
+    so try every subset of endpoints."""
+    cand = sorted({x for l, r in segs for x in (l, r)})
+    best = len(segs)
+    for mask in range(1 << len(cand)):
+        if bin(mask).count("1") >= best:
+            continue
+        pts = [cand[i] for i in range(len(cand)) if mask >> i & 1]
+        if all(any(l <= p <= r for p in pts) for l, r in segs):
+            best = bin(mask).count("1")
+    return best
+
+
+def o_range_count(a, L, R):
+    return sum(1 for v in a if L <= v <= R)
+
+
+def o_closest_subset(t, x):
+    best = None
+    for mask in range(1 << len(t)):
+        s = 0
+        m = mask
+        while m:
+            b = m & -m
+            s += t[b.bit_length() - 1]
+            m ^= b
+        d = abs(s - x)
+        if best is None or d < best:
+            best = d
+    return best
+
+
+def o_max_xor_subset(a):
+    best = 0
+    for mask in range(1 << len(a)):
+        x = 0
+        m = mask
+        while m:
+            b = m & -m
+            x ^= a[b.bit_length() - 1]
+            m ^= b
+        best = max(best, x)
+    return best
+
+
+def o_kth_pair(a, k):
+    sums = sorted(a[i] + a[j]
+                  for i in range(len(a)) for j in range(i + 1, len(a)))
+    return sums[k - 1]
+
+
+# ------------------------------------------------------------- harness
+
+random.seed(2020)
+
+# op10_1 Closest Pair Sum: signed values, small n
+exe = build("op10_1_closest_pair_sum")
+for it in range(ITERS):
+    n = random.randint(2, 8)
+    a = [random.randint(-20, 20) for _ in range(n)]
+    t = random.randint(-25, 25)
+    inp = f"{n} {t}\n{' '.join(map(str, a))}\n"
+    got = run(exe, inp).strip()
+    want = str(o_closest_pair(a, t))
+    if got != want:
+        dump_failure("op10_1", inp, got, want)
+print(f"op10_1_closest_pair_sum: {ITERS} OK")
+
+# op10_2 Shortest Run: positives; force some unreachable targets
+exe = build("op10_2_shortest_run")
+for it in range(ITERS):
+    n = random.randint(1, 9)
+    a = [random.randint(1, 9) for _ in range(n)]
+    s = random.randint(1, 4 * n)          # sometimes > total -> -1
+    inp = f"{n} {s}\n{' '.join(map(str, a))}\n"
+    got = run(exe, inp).strip()
+    want = str(o_shortest_run(a, s))
+    if got != want:
+        dump_failure("op10_2", inp, got, want)
+print(f"op10_2_shortest_run: {ITERS} OK")
+
+# op10_3 Equilibrium Indices: signed values
+exe = build("op10_3_equilibrium_indices")
+for it in range(ITERS):
+    n = random.randint(1, 9)
+    a = [random.randint(-9, 9) for _ in range(n)]
+    inp = f"{n}\n{' '.join(map(str, a))}\n"
+    got = run(exe, inp).strip()
+    want = str(o_equilibrium(a))
+    if got != want:
+        dump_failure("op10_3", inp, got, want)
+print(f"op10_3_equilibrium_indices: {ITERS} OK")
+
+# op10_4 Minimum Arrows: small coords, many overlaps
+exe = build("op10_4_minimum_arrows")
+for it in range(ITERS):
+    n = random.randint(1, 6)
+    segs = []
+    for _ in range(n):
+        l = random.randint(1, 8)
+        r = l + random.randint(1, 6)
+        segs.append((l, r))
+    inp = f"{n}\n" + "\n".join(f"{l} {r}" for l, r in segs) + "\n"
+    got = run(exe, inp).strip()
+    want = str(o_arrows(segs))
+    if got != want:
+        dump_failure("op10_4", inp, got, want)
+print(f"op10_4_minimum_arrows: {ITERS} OK")
+
+# op10_5 Range Count: duplicates and queries at the edges
+exe = build("op10_5_range_count")
+for it in range(ITERS):
+    n = random.randint(1, 10)
+    q = random.randint(1, 5)
+    a = [random.randint(1, 12) for _ in range(n)]
+    qs = [(random.randint(1, 12), random.randint(1, 12)) for _ in range(q)]
+    qs = [(min(L, R), max(L, R)) for L, R in qs]
+    inp = f"{n} {q}\n{' '.join(map(str, a))}\n"
+    inp += "\n".join(f"{L} {R}" for L, R in qs) + "\n"
+    got = run(exe, inp).split()
+    want = [str(o_range_count(a, L, R)) for L, R in qs]
+    if got != want:
+        dump_failure("op10_5", inp, " ".join(got), " ".join(want))
+print(f"op10_5_range_count: {ITERS} OK")
+
+# op10_6 Closest Subset Sum: n <= 12
+exe = build("op10_6_closest_subset_sum")
+for it in range(ITERS):
+    n = random.randint(1, 12)
+    t = [random.randint(1, 8) for _ in range(n)]
+    x = random.randint(0, 4 * n)
+    inp = f"{n} {x}\n{' '.join(map(str, t))}\n"
+    got = run(exe, inp).strip()
+    want = str(o_closest_subset(t, x))
+    if got != want:
+        dump_failure("op10_6", inp, got, want)
+print(f"op10_6_closest_subset_sum: {ITERS} OK")
+
+# op10_7 Maximum XOR Subset: n <= 12, values < 64
+exe = build("op10_7_maximum_xor_subset")
+for it in range(ITERS):
+    n = random.randint(1, 12)
+    a = [random.randint(0, 63) for _ in range(n)]
+    inp = f"{n}\n{' '.join(map(str, a))}\n"
+    got = run(exe, inp).strip()
+    want = str(o_max_xor_subset(a))
+    if got != want:
+        dump_failure("op10_7", inp, got, want)
+print(f"op10_7_maximum_xor_subset: {ITERS} OK")
+
+# op10_8 K-th Pair Sum: n <= 30, values small so pair sums repeat a lot
+exe = build("op10_8_kth_pair_sum")
+for it in range(ITERS):
+    n = random.randint(2, 30)
+    a = [random.randint(1, 10) for _ in range(n)]
+    k = random.randint(1, n * (n - 1) // 2)
+    inp = f"{n} {k}\n{' '.join(map(str, a))}\n"
+    got = run(exe, inp).strip()
+    want = str(o_kth_pair(a, k))
+    if got != want:
+        dump_failure("op10_8", inp, got, want)
+print(f"op10_8_kth_pair_sum: {ITERS} OK")
+
+print("\nAll OP stress tests passed.")
