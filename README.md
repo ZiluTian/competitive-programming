@@ -73,8 +73,8 @@ competitive/
 
 - [x] Project scaffolded
 - [x] Outline v1
-- [x] Sample chapter draft — **Ch. 6 Data Structures** (`chapters/ch06_data_structures.md`, ~5,200 words)
-- [x] Code harness — `code/ch06_data_structures/` (9 programs, **9/9 tests passing** via `./run_tests.sh`)
+- [x] Sample chapter draft — **Ch. 6 Data Structures** (`chapters/ch06_data_structures.md`, ~14,500 words; every cited problem inlined with definition + tested solution)
+- [x] Code harness — `code/ch06_data_structures/` (19 programs — 9 reference implementations + 10 problem solutions — **24/24 tests passing** via `./run_tests.sh`; every official example of every cited problem is a fixture)
 
 ### Decisions locked so far
 

@@ -3,6 +3,10 @@ build/
 *.o
 a.out
 
+# Python bytecode (stress-test helpers)
+__pycache__/
+*.pyc
+
 # OS / editor noise
 .DS_Store
 *.swp
