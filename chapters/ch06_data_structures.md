@@ -486,12 +486,15 @@ These two structures answer "nearest bigger element" style questions in
 away elements that can *never matter again*. The trick is always the same:
 find the element that makes another one permanently useless, and delete it.
 
-**The domination principle.** Suppose j < i and `a[j] ≤ a[i]`. Then for *every*
-position p < j, the "nearest greater element to the right of p" can never be j:
-if j qualified at all (a[j] > a[p]), then i qualifies too — i is closer to p,
-and a[i] ≥ a[j] > a[p]. So j's answer, whenever it exists, is preempted by a
-nearer, no-smaller element. **Delete j forever.** Every monotonic-container
-algorithm in this section is an implementation of this one sentence.
+**The domination principle.** Suppose i < j and `a[j] ≤ a[i]`. Then for *every*
+position p < i, the "nearest greater element to the right of p" can never be j:
+if j qualified at all (a[j] > a[p]), then i qualifies too — i sits between p
+and j, so it is closer to p, and a[i] ≥ a[j] > a[p]. So j's answer, whenever
+it exists, is preempted by a nearer, no-smaller element. **Delete j forever.**
+Every monotonic-container algorithm in this section is an implementation of
+this one sentence. The direction matters: the preemptor must lie *between* p
+and j — in `1, 5, 6`, the 6 to the right of 5 does not stop 5 from being the
+nearest greater for the 1.
 
 **Why it is O(n) although one step looks O(n).** Each index is pushed exactly
 once and popped at most once, so the total number of pops across the whole run
@@ -520,7 +523,7 @@ Each index is pushed once and popped at most once → **O(n)** total.
 
 ```cpp
 vector<int> ans(n, -1);
-stack<int> st;                       // indices; values strictly increasing bottom->top
+stack<int> st;                       // indices; values strictly increasing top->bottom
 for (int i = n - 1; i >= 0; i--) {
     while (!st.empty() && a[st.top()] <= a[i]) st.pop();
     if (!st.empty()) ans[i] = a[st.top()];
@@ -538,6 +541,63 @@ for (int i = n - 1; i >= 0; i--) {
 | 0 | 1 | none | 3 |
 
 Output `3 4 4 -1`. ✓
+
+**Trace, step by step.** The table above is the summary; here is the same run in
+slow motion so the stack and the invariant are impossible to miss. The stack is
+written **top → bottom** as `[index]=value`. The invariant we re-check after every
+step: **values strictly increase from top to bottom**, so the top always holds the
+smallest value on the stack. Because we scan right to left, every index on the
+stack lies to the right of the current position. We process `i` from `n−1` down
+to `0`.
+
+- **i = 3, a[3] = 4.** The stack is empty: nothing to pop, and there is no element
+  to the right of index 3, so `ans[3] = −1`. Push `3`.
+
+  ```
+  [3]=4        ← top (and bottom)
+  ```
+
+  Invariant: a single element is trivially sorted. ✓
+
+- **i = 2, a[2] = 2.** The top is `[3]=4`. Is `a[top] = 4 ≤ a[2] = 2`? **No** →
+  stop popping. The top is the nearest element to the right of index 2 that is
+  strictly larger, so `ans[2] = 4`. Push `2`.
+
+  ```
+  [2]=2        ← top
+  [3]=4        ← bottom
+  ```
+
+  Invariant: top→bottom values `2, 4` — strictly increasing. ✓
+
+- **i = 1, a[1] = 3.** The top is `[2]=2`. Is `2 ≤ 3`? **Yes** → pop it. Why is
+  dropping index 2 safe? Any position left of index 1 will meet index 1 (value 3)
+  before it meets index 2 (value 2), and `3 ≥ 2` — index 2 is preempted by a
+  nearer, no-smaller element, so it can never be anyone's "next greater." The new
+  top is `[3]=4`. Is `4 ≤ 3`? **No** → stop. So `ans[1] = 4`. Push `1`.
+
+  ```
+  [1]=3        ← top
+  [3]=4        ← bottom
+  ```
+
+  Invariant: `3, 4` increasing. ✓
+
+- **i = 0, a[0] = 1.** The top is `[1]=3`. Is `3 ≤ 1`? **No** → stop. `ans[0] = 3`.
+  Push `0`.
+
+  ```
+  [0]=1        ← top
+  [1]=3
+  [3]=4        ← bottom
+  ```
+
+  Invariant: `1, 3, 4` increasing. ✓
+
+Reading `ans` in index order gives `[3, 4, 4, −1]`, matching the table. Watch
+index 2 (value 2): it was deleted at step i = 1 and never came back. That single
+permanent deletion — and the fact that every index is pushed once and deleted at
+most once — is exactly where the O(n) comes from.
 
 **The four variants of one skeleton.** Direction of scan and comparison decide
 which question you answer. Learn the grid, not four programs:

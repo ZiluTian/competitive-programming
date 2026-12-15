@@ -14,7 +14,7 @@ int main() {
     for (int &x : a) cin >> x;  // note the &: read into the element, not a copy
 
     vector<int> ans(n, -1);
-    stack<int> st;  // indices; values strictly increasing bottom->top
+    stack<int> st;  // indices; values strictly increasing top->bottom
     for (int i = n - 1; i >= 0; i--) {
         while (!st.empty() && a[st.top()] <= a[i]) st.pop();
         if (!st.empty()) ans[i] = a[st.top()];
