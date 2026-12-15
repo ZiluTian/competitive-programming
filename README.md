@@ -1,0 +1,85 @@
+# Competitive Programming — A Team's Handbook (working title)
+
+A comprehensive, C++-first handbook for **ICPC-style team competitive programming**.
+It is written to take a team from fundamentals to contest-ready, combining three
+threads that most books keep separate:
+
+1. **Concepts** — the algorithms and data structures you must know.
+2. **Technique** — how to *think* about and solve contest problems.
+3. **Strategy** — how a *team* wins a 5-hour contest.
+
+> Working titles to choose from (or replace):
+> - *Competitive Programming: A Team's Handbook*
+> - *The ICPC Field Guide*
+> - *Contest-Ready: Algorithms, Technique, and Teamwork in C++*
+
+## Who it's for
+
+Teams of three preparing for ICPC regionals and beyond. Assumes basic coding
+fluency in C++ (loops, functions, arrays) but no prior contest experience.
+Intermediate/advanced readers can skip ahead using the difficulty ratings on each
+section.
+
+## Structure at a glance
+
+The book is organized in six parts, moving from foundations to contest mastery:
+
+| Part | Theme | Chapters |
+|------|-------|----------|
+| I | Foundations | 1–3 |
+| II | Core Algorithms & Data Structures | 4–8 |
+| III | Problem-Solving Technique | 9–12 |
+| IV | Advanced Topics | 13–15 |
+| V | Contest Strategy & Teamwork | 16–18 |
+| VI | Practice & Training | 19–21 |
+| — | Appendices | A–E |
+
+The full table of contents, with per-chapter goals and topic lists, lives in
+[`outline.md`](./outline.md).
+
+## Project layout
+
+```
+competitive/
+├── README.md        ← this file: vision + how we work
+├── outline.md       ← detailed table of contents & chapter plan
+├── chapters/        ← one Markdown file per chapter (added as we write)
+├── code/            ← runnable C++ samples, one folder per topic
+│   └── ...          ← each chapter's code, with a Makefile / test harness
+└── problems/        ← curated problem sets & mock-contest problem lists
+```
+
+## Conventions we'll follow
+
+- **Every chapter** follows the same shape: *Goal → Core idea → Worked examples →
+  Reference implementation (C++) → Common pitfalls → Practice problems*.
+- **Code is runnable.** Each code sample compiles with `g++ -std=c++20 -O2` and is
+  tested against small inputs. Reference templates live in `code/`.
+- **C++20** is the baseline (we use `<bits/stdc++.h>`, ranges, `std::span` where
+  helpful) but every sample notes C++17 compatibility.
+- **Difficulty tags** on topics/problems: 🟢 easy · 🟡 medium · 🔴 hard.
+- **Problems** cite a source and rating where applicable (Codeforces/AtCoder/USACO
+  style) so readers can find them.
+
+## How we'll work (suggested next steps)
+
+1. ✅ Lock the **outline** (`outline.md`) — react to structure, chapter order, scope.
+2. ➡️ Pick a **sample chapter** to draft end-to-end so we can calibrate tone/depth.
+   (Chapter 6 *Data Structures* or Chapter 9 *The Art of Modeling* are good tests.)
+3. Set up the **code harness** (`code/` Makefile + test runner) alongside writing.
+4. Iterate chapter by chapter; assemble the appendices last.
+
+## Status
+
+- [x] Project scaffolded
+- [x] Outline v1
+- [x] Sample chapter draft — **Ch. 6 Data Structures** (`chapters/ch06_data_structures.md`, ~5,200 words)
+- [x] Code harness — `code/ch06_data_structures/` (9 programs, **9/9 tests passing** via `./run_tests.sh`)
+
+### Decisions locked so far
+
+- **Problem sourcing:** mix of real cited problems (CSES / Codeforces / LeetCode warm-ups,
+  links verified) **and** original problems written for the book (OP 6.x series), with
+  one-line hints inline and solution sketches at the end.
+- **Book example discipline:** every worked example in a chapter is checked against a
+  runnable program or test fixture before publication.

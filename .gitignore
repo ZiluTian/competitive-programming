@@ -1,0 +1,9 @@
+# Build artifacts from the code/ test harness (tests/*.out ARE committed fixtures — do not ignore)
+build/
+*.o
+a.out
+
+# OS / editor noise
+.DS_Store
+*.swp
+*~
