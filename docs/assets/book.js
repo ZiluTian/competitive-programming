@@ -52,7 +52,7 @@ function renderNav(){
   $('#progress-count').textContent=`${count} / ${dayLessons.length}`;
   $('#progress-bar').style.width=`${dayLessons.length?count/dayLessons.length*100:0}%`;
 }
-function coverGraph(){return `<svg class="cover-graph" viewBox="0 0 300 190" aria-label="${T('coverAria')}"><g fill="none" stroke="#8a9d7d" stroke-width="1.4"><path d="M150 40 L70 95 M150 40 L230 95 M70 95 L110 158 M230 95 L190 158 M110 158 L190 158 M70 95 L190 158 M230 95 L110 158"/></g><g fill="#486140"><circle cx="150" cy="40" r="15"/><circle cx="70" cy="95" r="15"/><circle cx="230" cy="95" r="15"/><circle cx="110" cy="158" r="15"/><circle cx="190" cy="158" r="15"/></g><g fill="#f7f6f2" font-family="monospace" font-size="10" text-anchor="middle"><text x="150" y="44">s</text><text x="70" y="99">a</text><text x="230" y="99">b</text><text x="110" y="162">c</text><text x="190" y="162">t</text></g></svg>`}
+function coverGraph(){return `<svg class="cover-graph" viewBox="0 0 300 190" aria-label="${T('coverAria')}"><g class="cover-edges" fill="none" stroke-width="1.4"><path d="M150 40 L70 95 M150 40 L230 95 M70 95 L110 158 M230 95 L190 158 M110 158 L190 158 M70 95 L190 158 M230 95 L110 158"/></g><g class="cover-nodes"><circle cx="150" cy="40" r="15"/><circle cx="70" cy="95" r="15"/><circle cx="230" cy="95" r="15"/><circle cx="110" cy="158" r="15"/><circle cx="190" cy="158" r="15"/></g><g class="cover-labels" font-size="10" text-anchor="middle"><text x="150" y="44">s</text><text x="70" y="99">a</text><text x="230" y="99">b</text><text x="110" y="162">c</text><text x="190" y="162">t</text></g></svg>`}
 function renderHome(){
   active=null;$('#breadcrumb').textContent=T('crumbVolume');document.title=T('docTitle');
   const dayLessons=visibleLessons(),dayGroups=visibleGroups(),first=dayLessons.length?dayLessons[0].id:0;
@@ -93,6 +93,6 @@ function loadBook(){
    dataReady=true;navigate();
   }).catch(error=>{$('#view').innerHTML=`<div class="home"><h1>${T('bootTitle')}</h1><p>${escapeHTML(error.message)}</p><p>${T('bootBody')}</p></div>`});
 }
-document.documentElement.dataset.theme=readStore('theme','light');
+document.documentElement.dataset.theme=readStore('theme','dark');
 applyTextSize();
 loadBook();
