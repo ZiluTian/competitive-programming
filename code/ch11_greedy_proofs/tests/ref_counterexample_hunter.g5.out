@@ -1,0 +1,4 @@
+space: 10 intervals (1<=l<r<=5), subsets of size 1..3: 175 instances
+by-start: COUNTEREXAMPLE [(1,4) (2,3) (4,5)] greedy=1 opt=2
+by-duration: COUNTEREXAMPLE [(1,3) (3,4) (4,5)] greedy=1 opt=2
+by-end: OK (175 instances)
