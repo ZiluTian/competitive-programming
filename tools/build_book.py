@@ -4,13 +4,16 @@
 The web book (docs/index.html + assets/book.js, served by GitHub Pages)
 renders lessons from a JSON block schema:
 
-    heading   {type, text, level}          # level 2/3/4 from ##/###/####
+    heading   {type, text, level, id}      # level 2/3/4 from ##/###/####
     paragraph {type, text}
     code      {type, language, text}       # language: cpp / bash / text
     table     {type, rows}                 # rows[0] is the header
     list      {type, ordered, items}
     quote     {type, paras}                # blockquote paragraphs
     rule      {type}                       # --- separators
+
+Each lesson also carries `toc`: [{id, text, level}] for its h2 sections —
+the anchors behind the sidebar chapter expansion and the in-chapter menu.
 
 Run from the repo root:  python3 tools/build_book.py
 Output:                  docs/assets/volume1.json  (compact, UTF-8)
@@ -91,6 +94,25 @@ FENCE = re.compile(r"^```(\w*)\s*$")
 HEADING = re.compile(r"^(#{1,6})\s+(.*?)\s*$")
 LIST_ITEM = re.compile(r"^(\s*)([-*]|\d+[.)])\s+(.*)$")
 TABLE_SEP_CELL = re.compile(r"^:?-{2,}:?$")
+INLINE_MARK = re.compile(r"\*\*([^*]+)\*\*|\*([^*\n]+)\*|`([^`]+)`")
+LINK_MARK = re.compile(r"\[([^\]]+)\]\([^)]+\)")
+
+
+def plain_text(text):
+    """Strip inline markdown (bold/italics/code/links) down to plain text."""
+    text = INLINE_MARK.sub(lambda m: m.group(1) or m.group(2) or m.group(3), text)
+    return LINK_MARK.sub(r"\1", text).strip()
+
+
+def slugify(text):
+    """URL-safe heading id: lowercase alphanumerics, spaces -> hyphens."""
+    text = plain_text(text)
+    text = text.replace("–", "-").replace("—", "-")
+    text = re.sub(r"(?<=\d)\.(?=\d)", "-", text)  # 6.1 -> 6-1
+    text = re.sub(r"[^\w\s-]", "", text)
+    text = re.sub(r"[\s_]+", "-", text.strip().lower())
+    text = re.sub(r"-+", "-", text).strip("-")
+    return text or "section"
 
 
 def split_table_row(line):
@@ -356,10 +378,25 @@ def main():
                   file=sys.stderr)
         if not blocks:
             sys.exit(f"error: {fname}: parsed zero blocks")
+        # Anchor ids on every heading; the chapter menu lists the h2 sections.
+        toc, seen = [], set()
+        for block in blocks:
+            if block["type"] != "heading":
+                continue
+            slug = slugify(block["text"])
+            variant = 2
+            while slug in seen:
+                slug = f"{slug}-{variant}"
+                variant += 1
+            seen.add(slug)
+            block["id"] = slug
+            if block["level"] == 2:
+                toc.append({"id": slug, "text": plain_text(block["text"]),
+                            "level": block["level"]})
         lessons.append({
             "id": idx, "day": 1, "number": number, "title": title,
             "originalTitle": h1, "summary": summary, "takeaway": takeaway,
-            "source": f"chapters/{fname}", "blocks": blocks,
+            "source": f"chapters/{fname}", "blocks": blocks, "toc": toc,
             "words": count_words(blocks),
         })
         kinds = {}

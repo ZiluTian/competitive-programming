@@ -144,7 +144,7 @@ main{flex:1;outline:none}
 .callout p{margin:0}
 
 /* ---------- lesson ---------- */
-.lesson-layout{max-width:1180px;margin:auto;padding:46px 50px 0;display:grid;grid-template-columns:minmax(0,740px) 180px;gap:46px}
+.lesson-layout{max-width:1180px;margin:auto;padding:46px 50px 0;display:grid;grid-template-columns:minmax(0,736px) 204px;gap:46px}
 .lesson{min-width:0}
 .lesson-heading{border-bottom:1px solid var(--line);padding-bottom:26px;margin-bottom:32px}
 .lesson-heading h1{font:700 clamp(34px,3.6vw,50px)/1.1 var(--display);letter-spacing:-1px;margin:16px 0}
@@ -156,7 +156,7 @@ main{flex:1;outline:none}
 .lesson-body p{margin:0 0 19px;overflow-wrap:anywhere}
 .lesson-body strong{font-weight:650;color:var(--ink)}
 .lesson-body em{font-style:italic}
-.lesson-body h2,.lesson-body h3,.lesson-body h4{font-family:var(--display);letter-spacing:-.4px;scroll-margin-top:90px}
+.lesson-body h2,.lesson-body h3,.lesson-body h4{font-family:var(--display);letter-spacing:-.4px}
 .lesson-body h2{font-size:27px;font-weight:600;margin:42px 0 16px;color:var(--ink)}
 .lesson-body h2:before{content:'# ';font:600 22px var(--mono);color:var(--green-dim)}
 .lesson-body h3{font-size:18px;font-weight:600;margin:32px 0 13px}
@@ -200,11 +200,23 @@ main{flex:1;outline:none}
 .pager-link.next{text-align:right;border-left:1px solid var(--line);padding-left:20px}
 .pager-link.prev{padding-right:20px}
 .pager-link span{display:block;font:500 8px var(--mono);text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:8px}
-.margin-notes{padding-top:48px;position:sticky;top:96px;height:fit-content}
+.margin-notes{padding-top:48px;position:sticky;top:96px;height:fit-content;max-height:calc(100vh - 130px);overflow:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
 .margin-notes>span{font:500 8px var(--mono);text-transform:uppercase;letter-spacing:1.2px;color:var(--green-dim)}
 .margin-notes p{font-size:11.5px;line-height:1.8;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
 .margin-notes strong{color:var(--green);font-weight:600}
 .margin-notes .repo-link{display:inline-block;font:500 10px var(--mono);margin-top:15px}
+
+/* ---------- chapter section menus ---------- */
+.chapter-toc{margin-bottom:28px}
+.chapter-toc>span{display:block;font:500 8px var(--mono);text-transform:uppercase;letter-spacing:1.2px;color:var(--green-dim);margin-bottom:10px}
+.toc-link,.section-link{display:flex;gap:8px;text-decoration:none;color:var(--muted);font:400 10.5px/1.55 var(--mono);padding:4px 7px;border-radius:4px}
+.toc-link:hover,.section-link:hover{color:var(--ink);background:var(--green-soft);text-decoration:none}
+.toc-link.active,.section-link.active{color:var(--green);background:var(--green-soft)}
+.toc-num{color:var(--green-dim);flex:none;font-weight:500}
+.toc-link.active .toc-num,.section-link.active .toc-num{color:var(--green)}
+.nav-chapter{margin-bottom:2px}
+.section-list{display:flex;flex-direction:column;margin:2px 0 8px 33px;border-left:1px solid var(--line);padding:2px 0 2px 2px}
+.section-link{padding:3px 7px}
 
 /* ---------- focus mode ---------- */
 .focus-mode .sidebar{transform:translateX(-105%)}
