@@ -11,3 +11,5 @@ __pycache__/
 .DS_Store
 *.swp
 *~
+# ASan/UBSan verification builds (same rationale as build/)
+build_asan/

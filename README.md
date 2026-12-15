@@ -77,6 +77,8 @@ competitive/
 - [x] Code harness — `code/ch06_data_structures/` (19 programs — 9 reference implementations + 10 problem solutions — **24/24 tests passing** via `./run_tests.sh`; every official example of every cited problem is a fixture)
 - [x] **Ch. 7 Graph Algorithms** — complete (`chapters/ch07_graph_algorithms.md`, ~11,500 words; all 11 cited problems inlined with definition + tested solution)
 - [x] Code harness — `code/ch07_graph_algorithms/` (21 programs — 10 reference implementations + 11 problem solutions — **41/41 tests passing** via `./run_tests.sh`: 29 exact-diff + 12 validity-checked against special-judge mirrors; 6 stress tests × 300 random graphs cross-check algorithms against each other and brute force)
+- [x] **Ch. 16 Computational Geometry** — complete (`chapters/ch16_computational_geometry.md`, ~12,000 words; all 7 cited CSES problems inlined with definition + tested solution; integer-first precision discipline throughout; circle geometry carried by reference implementation + original problems since CSES has none)
+- [x] Code harness — `code/ch16_computational_geometry/` (17 programs — 10 reference implementations + 7 problem solutions — **51/51 tests passing** via `./run_tests.sh`: 48 exact-diff + 3 validity-checked against a special-judge mirror for CSES 2195; 6 stress scripts × 300 random instances cross-check every algorithm against oracles sharing no code with the solutions)
 
 ### Decisions locked so far
 
