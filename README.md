@@ -8,6 +8,15 @@ threads that most books keep separate:
 2. **Technique** — how to *think* about and solve contest problems.
 3. **Strategy** — how a *team* wins a 5-hour contest.
 
+## Read the book
+
+**[→ Read it online](https://zilutian.github.io/competitive-programming/)** —
+the web book, served from [`docs/`](./docs) via GitHub Pages. The canonical
+sources are the Markdown chapters in [`chapters/`](./chapters); the web book
+is generated from them by [`tools/build_book.py`](./tools/build_book.py) and
+committed as a JSON asset. Book text is licensed [CC BY-NC 4.0](./LICENSE),
+code under [MIT](./LICENSE).
+
 > Working titles to choose from (or replace):
 > - *Competitive Programming: A Team's Handbook*
 > - *The ICPC Field Guide*
@@ -42,11 +51,14 @@ The full table of contents, with per-chapter goals and topic lists, lives in
 ```
 competitive/
 ├── README.md        ← this file: vision + how we work
+├── LICENSE          ← split license: MIT (code) + CC BY-NC 4.0 (book text)
 ├── outline.md       ← detailed table of contents & chapter plan
 ├── chapters/        ← one Markdown file per chapter (added as we write)
 ├── code/            ← runnable C++ samples, one folder per topic
 │   └── ...          ← each chapter's code, with a Makefile / test harness
-└── problems/        ← curated problem sets & mock-contest problem lists
+├── tools/           ← build_book.py: chapters/*.md → docs/assets/volume1.json
+├── problems/        ← curated problem sets & mock-contest problem lists
+└── docs/            ← the web book (GitHub Pages): index.html + assets/
 ```
 
 ## Conventions we'll follow
@@ -82,6 +94,7 @@ competitive/
 - [x] **Ch. 8 Dynamic Programming** — complete (`chapters/ch08_dynamic_programming.md`, ~14,300 words; all 12 cited CSES problems inlined with definition + tested solution; the chapter's thesis is state sufficiency — derive the state, prove it carries enough information, then code; 8 original problems with brute-force-verified examples)
 - [x] Code harness — `code/ch08_dynamic_programming/` (22 programs — 10 reference implementations + 12 problem solutions — **86/86 tests passing** via `./run_tests.sh`, all exact-diff; 6 stress scripts × 300 random instances cross-check every algorithm against oracles sharing no code with the solutions — BFS, subset/partition/merge-sequence/game-tree enumeration, top-down recursion; one real bug caught during development: the elevator phantom-ride off-by-one)
 - [x] **Ch. 9 The Art of Modeling** — complete (`chapters/ch09_modeling.md`, ~11,200 words; all 9 cited CSES problems inlined with definition + tested solution; the chapter's thesis is *the model is the problem* — name the objects, state the reduction, budget the constraints; three full case studies — Monsters' time field, Round Trip's back-edge cycle, Bubble Sort's displacement invariant; 8 original problems with oracle-verified examples)
+- [x] **Web book published** — `docs/` served by GitHub Pages at <https://zilutian.github.io/competitive-programming/>; the five complete chapters render as lessons with sidebar TOC, search, and reading progress; regenerate with `python3 tools/build_book.py` after chapter edits
 - [x] Code harness — `code/ch09_modeling/` (20 programs — 3 reference implementations + 9 problem solutions + 8 original-problem solutions — **92/92 tests passing** via `./run_tests.sh`: 75 exact-diff + 17 validity-checked against special-judge mirrors for CSES 1691/1194/1669; 9 stress scripts cross-check every algorithm against oracles sharing no code with the solutions (300 random instances each; chessboard and OP 9.7 verified exhaustively); full suite passes under ASan+UBSan; one real bug caught during development: the Monsters unreachable-cell sentinel)
 
 ### Decisions locked so far

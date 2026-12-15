@@ -1,0 +1,372 @@
+#!/usr/bin/env python3
+"""Build the web-book data (docs/assets/volume1.json) from chapters/*.md.
+
+The web book (docs/index.html + assets/book.js, served by GitHub Pages)
+renders lessons from a JSON block schema:
+
+    heading   {type, text, level}          # level 2/3/4 from ##/###/####
+    paragraph {type, text}
+    code      {type, language, text}       # language: cpp / bash / text
+    table     {type, rows}                 # rows[0] is the header
+    list      {type, ordered, items}
+    quote     {type, paras}                # blockquote paragraphs
+    rule      {type}                       # --- separators
+
+Run from the repo root:  python3 tools/build_book.py
+Output:                  docs/assets/volume1.json  (compact, UTF-8)
+"""
+import json
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / "docs" / "assets" / "volume1.json"
+
+# Chapter file -> (chapter number, short title, summary, takeaway).
+# Order here is the reading order of the web book.
+CHAPTERS = [
+    ("ch06_data_structures.md", 6, "Data Structures",
+     "Six workhorses for array problems — prefix sums, difference arrays, monotonic "
+     "stacks and deques, union–find, Fenwick trees, sparse tables — chosen by a "
+     "decision table, not by the story.",
+     "Ask three questions in order — what is asked, does the data change, how many "
+     "operations — and the structure chooses itself."),
+    ("ch07_graph_algorithms.md", 7, "Graph Algorithms",
+     "The graph toolkit — traversals, shortest paths, topological order, union–find, "
+     "minimum spanning trees — plus the two disguises graphs love most: grids are "
+     "graphs, and state spaces are graphs.",
+     "Half of competitive programming is recognizing the disguise; the other half is "
+     "knowing which fifty-line algorithm to pull out."),
+    ("ch08_dynamic_programming.md", 8, "Dynamic Programming",
+     "Derive DPs yourself — state, transition, order, base cases — across the families "
+     "that cover most ICPC problems: 1D, knapsack, 2D/grid, interval, tree, bitmask.",
+     "A DP is a proof that the future depends on the past only through a small "
+     "summary — the state."),
+    ("ch09_modeling.md", 9, "The Art of Modeling",
+     "Take a problem that reads like a story and name the structure hidden inside it: "
+     "the modeling loop as a team ritual, constraints as clues, three full case "
+     "studies from statement to proven solution.",
+     "The algorithm is the easy part; the model is the problem."),
+    ("ch16_computational_geometry.md", 16, "Computational Geometry",
+     "Exact primitives — signed area, orientation test, monotone chain, calipers — "
+     "with an arithmetic plan that cannot overflow and cannot lie.",
+     "Make every comparison exact whenever the inputs are integers."),
+]
+
+GROUPS = [
+    {"name": "Core Algorithms & Data Structures", "label": "PART II", "ids": [1, 2, 3],
+     "description": "Chapters 6–8 — the structures and algorithms every regional "
+                    "assumes you know: data structures, graph algorithms, dynamic "
+                    "programming."},
+    {"name": "Problem-Solving Technique", "label": "PART III", "ids": [4],
+     "description": "Chapter 9 — deciding what to reach for: modeling story problems "
+                    "into structures you already know."},
+    {"name": "Advanced Topics", "label": "PART IV", "ids": [5],
+     "description": "Chapter 16 — computational geometry with integer-first, exact "
+                    "arithmetic."},
+]
+
+HOME = {
+    "headline": "From fundamentals to contest-ready.",
+    "intro": "A comprehensive, C++-first handbook for ICPC-style team competitive "
+             "programming — the concepts, the technique, and the teamwork that wins "
+             "five-hour contests.",
+    "coverFoot": "Concepts → Technique →<br>Strategy.",
+    "aside": {"label": "Book status",
+              "text": "Five chapters complete (6–9 and 16), every worked example "
+                      "fixture-tested against runnable code; the full 22-chapter plan "
+                      "lives in outline.md."},
+}
+
+FENCE = re.compile(r"^```(\w*)\s*$")
+HEADING = re.compile(r"^(#{1,6})\s+(.*?)\s*$")
+LIST_ITEM = re.compile(r"^(\s*)([-*]|\d+[.)])\s+(.*)$")
+TABLE_SEP_CELL = re.compile(r"^:?-{2,}:?$")
+
+
+def split_table_row(line):
+    """Split a markdown table row on unescaped pipes that are OUTSIDE inline
+    code spans — cells like `|2A|` contain literal pipes."""
+    raw = line.strip()
+    if raw.startswith("|"):
+        raw = raw[1:]
+    if raw.endswith("|") and not raw.endswith("\\|"):
+        raw = raw[:-1]
+    cells, buf, in_code = [], [], False
+    for ch in raw:
+        if ch == "`":
+            in_code = not in_code
+            buf.append(ch)
+        elif ch == "|" and not in_code:
+            cells.append("".join(buf).strip())
+            buf = []
+        else:
+            buf.append(ch)
+    cells.append("".join(buf).strip())
+    return cells
+
+
+def is_table_sep(line):
+    if "|" not in line:
+        return False
+    cells = split_table_row(line)
+    return bool(cells) and all(TABLE_SEP_CELL.match(c) for c in cells)
+
+
+def starts_block(line):
+    """True if this line begins a construct that must interrupt a paragraph."""
+    s = line.strip()
+    return (not s or s.startswith(("```", ">", "#"))
+            or s.startswith("|") or s in ("---", "***", "___")
+            or LIST_ITEM.match(line) is not None)
+
+
+def is_rule(line, lines, i):
+    s = line.strip()
+    if s not in ("---", "***", "___"):
+        return False
+    prev_ok = i == 0 or not lines[i - 1].strip()
+    next_ok = i + 1 >= len(lines) or not lines[i + 1].strip()
+    return prev_ok and next_ok
+
+
+def split_indented(lines, i):
+    """Collect an indented run starting at lines[i] (a blank-preceded nested
+    block inside a list item). Returns (kind, payload, next_i) where kind is
+    'code' or 'text'."""
+    indent = len(lines[i]) - len(lines[i].lstrip())
+    m = FENCE.match(lines[i].strip())
+    if lines[i].strip().startswith("```"):
+        lang = m.group(1) if m else ""
+        body = []
+        i += 1
+        while i < len(lines) and not lines[i].strip().startswith("```"):
+            body.append(lines[i])
+            i += 1
+        i += 1  # closing fence
+        ded = min((len(l) - len(l.lstrip()) for l in body if l.strip()), default=indent)
+        text = "\n".join(l[ded:] if l.strip() else "" for l in body)
+        return "code", {"language": lang or "text", "text": text}, i
+    body = []
+    while i < len(lines):
+        cur = lines[i]
+        if not cur.strip():
+            # blank: continue only if more indented content follows
+            j = i
+            while j < len(lines) and not lines[j].strip():
+                j += 1
+            if j >= len(lines) or lines[j][:1] not in (" ", "\t"):
+                break
+            i = j
+            continue
+        if cur[:1] not in (" ", "\t"):
+            break
+        body.append(cur.strip())
+        i += 1
+    return "text", {"text": " ".join(body)}, i
+
+
+def parse_item(lines, i):
+    """Parse one list item. Returns (text, nested_blocks, next_i).
+
+    nested_blocks is non-empty when the item contains indented fenced code or
+    indented paragraphs after a blank line (composite items get flattened by
+    the caller into paragraph + code/paragraph blocks)."""
+    m = LIST_ITEM.match(lines[i])
+    indent = len(m.group(1))
+    text = [m.group(3)]
+    i += 1
+    nested = []
+    while i < len(lines):
+        cur = lines[i]
+        if not cur.strip():
+            j = i
+            while j < len(lines) and not lines[j].strip():
+                j += 1
+            if j >= len(lines):
+                i = j
+                break
+            nxt = lines[j]
+            deeper = nxt[:1] in (" ", "\t")
+            marker = LIST_ITEM.match(nxt)
+            same_level = marker is not None and len(marker.group(1)) == indent
+            if deeper and not same_level:
+                kind, payload, i = split_indented(lines, j)
+                nested.append((kind, payload))
+                continue
+            i = j if j > i else i + 1
+            break
+        if cur[:1] in (" ", "\t"):
+            # indented continuation or nested construct
+            lm = LIST_ITEM.match(cur)
+            if lm is not None and len(lm.group(1)) != indent:
+                # deeper nested marker: treat its text as continuation
+                text.append(lm.group(3))
+            else:
+                text.append(cur.strip())
+            i += 1
+            continue
+        # column-0 line: next marker continues the list, anything else ends it
+        break
+    return " ".join(text), nested, i
+
+
+def parse_markdown(text):
+    lines = text.split("\n")
+    title = None
+    blocks = []
+    i, n = 0, len(lines)
+    while i < n:
+        line = lines[i]
+        if not line.strip():
+            i += 1
+            continue
+        # fenced code
+        if line.startswith("```"):
+            m = FENCE.match(line)
+            lang = (m.group(1) if m else "") or "text"
+            body = []
+            i += 1
+            while i < n and not lines[i].strip().startswith("```"):
+                body.append(lines[i])
+                i += 1
+            i += 1
+            blocks.append({"type": "code", "language": lang, "text": "\n".join(body)})
+            continue
+        # headings
+        m = HEADING.match(line)
+        if m and not line.lstrip().startswith("```"):
+            level = min(len(m.group(1)), 4)
+            if level == 1:
+                if title is None:
+                    title = m.group(2)
+                i += 1
+                continue
+            blocks.append({"type": "heading", "text": m.group(2), "level": level})
+            i += 1
+            continue
+        # horizontal rule
+        if is_rule(line, lines, i):
+            blocks.append({"type": "rule"})
+            i += 1
+            continue
+        # blockquote
+        if line.startswith(">"):
+            paras, cur = [], []
+            while i < n and lines[i].startswith(">"):
+                content = lines[i][1:].lstrip()
+                if not content:
+                    if cur:
+                        paras.append(" ".join(cur))
+                        cur = []
+                else:
+                    if content.startswith("Source:") and cur:
+                        paras.append(" ".join(cur))
+                        cur = [content]
+                    else:
+                        cur.append(content)
+                i += 1
+            if cur:
+                paras.append(" ".join(cur))
+            blocks.append({"type": "quote", "paras": paras})
+            continue
+        # table
+        if line.lstrip().startswith("|"):
+            rows = []
+            while i < n and lines[i].lstrip().startswith("|"):
+                if is_table_sep(lines[i]):
+                    i += 1
+                    continue
+                rows.append(split_table_row(lines[i]))
+                i += 1
+            if rows:
+                blocks.append({"type": "table", "rows": rows})
+            continue
+        # list
+        m = LIST_ITEM.match(line)
+        if m:
+            ordered = m.group(2)[0].isdigit()
+            pending = []  # flat items for the current list block
+            while i < n:
+                lm = LIST_ITEM.match(lines[i])
+                if not lm or len(lm.group(1)) != len(m.group(1)) \
+                        or (lm.group(2)[0].isdigit() != ordered):
+                    break
+                item_text, nested, i = parse_item(lines, i)
+                if nested:
+                    if pending:
+                        blocks.append({"type": "list", "ordered": ordered,
+                                       "items": pending})
+                        pending = []
+                    blocks.append({"type": "paragraph", "text": item_text})
+                    for kind, payload in nested:
+                        if kind == "code":
+                            blocks.append({"type": "code", **payload})
+                        else:
+                            blocks.append({"type": "paragraph", "text": payload["text"]})
+                else:
+                    pending.append(item_text)
+            if pending:
+                blocks.append({"type": "list", "ordered": ordered, "items": pending})
+            continue
+        # paragraph
+        para = [line.strip()]
+        i += 1
+        while i < n and lines[i].strip() and not starts_block(lines[i]):
+            para.append(lines[i].strip())
+            i += 1
+        blocks.append({"type": "paragraph", "text": " ".join(para)})
+    return title, blocks
+
+
+def count_words(blocks):
+    total = 0
+    for b in blocks:
+        if b["type"] == "table":
+            total += sum(len(c.split()) for row in b["rows"] for c in row)
+        elif b["type"] == "list":
+            total += sum(len(it.split()) for it in b["items"])
+        elif b["type"] == "quote":
+            total += sum(len(p.split()) for p in b["paras"])
+        elif "text" in b:
+            total += len(b["text"].split())
+    return total
+
+
+def main():
+    lessons = []
+    for idx, (fname, number, title, summary, takeaway) in enumerate(CHAPTERS, start=1):
+        path = ROOT / "chapters" / fname
+        text = path.read_text(encoding="utf-8")
+        h1, blocks = parse_markdown(text)
+        if h1 is None:
+            sys.exit(f"error: {fname}: no H1 title found")
+        expected = f"Chapter {number} · {title}"
+        if h1 != expected:
+            print(f"warning: {fname}: H1 is {h1!r}, metadata expects {expected!r}",
+                  file=sys.stderr)
+        if not blocks:
+            sys.exit(f"error: {fname}: parsed zero blocks")
+        lessons.append({
+            "id": idx, "day": 1, "number": number, "title": title,
+            "originalTitle": h1, "summary": summary, "takeaway": takeaway,
+            "source": f"chapters/{fname}", "blocks": blocks,
+            "words": count_words(blocks),
+        })
+        kinds = {}
+        for b in blocks:
+            kinds[b["type"]] = kinds.get(b["type"], 0) + 1
+        print(f"{fname}: {len(blocks)} blocks {kinds} ({lessons[-1]['words']} words)")
+
+    volume = {"day": 1, "title": "Competitive Programming — A Team's Handbook",
+              "status": "In progress — 5 of 22 chapters complete",
+              "home": HOME, "groups": GROUPS, "lessons": lessons}
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    OUT.write_text(json.dumps(volume, ensure_ascii=False, separators=(",", ":")),
+                   encoding="utf-8")
+    print(f"wrote {OUT} ({OUT.stat().st_size / 1024:.0f} KiB)")
+
+
+if __name__ == "__main__":
+    main()
