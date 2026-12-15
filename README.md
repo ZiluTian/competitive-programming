@@ -75,7 +75,8 @@ competitive/
 - [x] Outline v1 (now 22 chapters: geometry promoted to a full chapter, Ch. 16)
 - [x] Sample chapter draft — **Ch. 6 Data Structures** (`chapters/ch06_data_structures.md`, ~14,500 words; every cited problem inlined with definition + tested solution)
 - [x] Code harness — `code/ch06_data_structures/` (19 programs — 9 reference implementations + 10 problem solutions — **24/24 tests passing** via `./run_tests.sh`; every official example of every cited problem is a fixture)
-- [ ] **Ch. 7 Graph Algorithms** — in progress
+- [x] **Ch. 7 Graph Algorithms** — complete (`chapters/ch07_graph_algorithms.md`, ~11,500 words; all 11 cited problems inlined with definition + tested solution)
+- [x] Code harness — `code/ch07_graph_algorithms/` (21 programs — 10 reference implementations + 11 problem solutions — **41/41 tests passing** via `./run_tests.sh`: 29 exact-diff + 12 validity-checked against special-judge mirrors; 6 stress tests × 300 random graphs cross-check algorithms against each other and brute force)
 
 ### Decisions locked so far
 
