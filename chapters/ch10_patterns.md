@@ -61,12 +61,12 @@ is a complete, tested solution you can compile and run:
 
 ```bash
 cd code/ch10_patterns
-./run_tests.sh        # compiles all 22 programs, runs 57 tests
+./run_tests.sh        # compiles all 23 programs, runs 61 tests
 ```
 
-The harness is the Chapter 7/8/9 runner: 57 exact-diff fixtures (every
+The harness is the Chapter 7/8/9 runner: 61 exact-diff fixtures (every
 official example of every cited problem is committed), two stress
-scripts cross-checking all 18 solutions against oracles that share no
+scripts cross-checking all 19 solutions against oracles that share no
 code with them — 300 random instances each, with brute forces that
 enumerate subsets, permutations, and endpoint stabbing sets — and the
 whole suite passes under AddressSanitizer + UndefinedBehaviorSanitizer.
@@ -1338,7 +1338,7 @@ decision-style join.
 ### Original problems (written for this book)
 
 Every OP below has a complete, tested solution committed beside the
-chapter (`op10_1_closest_pair_sum.cpp` … `op10_8_kth_pair_sum.cpp`,
+chapter (`op10_1_closest_pair_sum.cpp` … `op10_9_divisible_by_k.cpp`,
 with fixtures in `tests/` and oracle checks in `stress_tests/`). Every
 example below was verified numerically before publication — each one
 is a committed fixture, and each solution is cross-checked against an
@@ -1566,6 +1566,45 @@ random instances (n ≤ 30, small values so sums repeat densely —
 duplicate sums are exactly where off-by-one k conventions die);
 fixtures include k = 1 (smallest) and k = max (largest).
 
+#### OP 10.9 — Divisible by K · residue buckets of the prefix sum 🟡
+
+**Definition.** Given n integers (negatives allowed), count the
+CONTIGUOUS subarrays whose sum is divisible by k.
+
+**Input.** First line: n and k. Second line: n integers (1 ≤ n ≤
+2·10⁵, |aᵢ| ≤ 10⁹, 1 ≤ k ≤ 10⁹).
+**Output.** One integer: the number of such subarrays.
+
+**Example.**
+```
+Input:            Output:
+5 5               2
+2 -1 3 5 -2
+```
+(The two subarrays: [−1, 3, 5, −2] = 5 and the single [5]. The whole
+array is 7, so it misses.)
+
+*Sketch.* P10.4's counting idiom with the key changed: a subarray
+(i, j] sums to P[j] − P[i], which k divides exactly when the two prefix
+sums land in the same residue bucket mod k — so sweep the prefixes into
+a hash map of residue → count and add the bucket's count before
+inserting. CSES 1662 (Subarray Divisibility) asks the same question
+with k pinned to the array length n; an arbitrary k, as here, is the
+general form. Three traps, all silent: C++ `%` keeps the dividend's
+sign, so negative prefixes need `((prefix % k) + k) % k`; both the
+prefix (±2·10¹⁴) and the answer (up to n(n+1)/2 ≈ 2·10¹⁰ — all zeros,
+k = 1) are `long long`, and an `int` return type narrows the answer
+with no warning; and the `cnt[0] = 1` seed with query-before-insert
+(§10.8, pitfalls 5–6) is what keeps subarrays starting at index 0
+alive. The map itself stays `int`-keyed: residues live in [0, k−1].
+O(n). Verified against an O(n²) signed window-sum scan on 300 random
+instances with mixed signs; fixtures include the example above, the
+seed case ([0, 0], k = 3 → 3: without the seed every subarray starting
+at index 0 vanishes), a zero-padded case ([2, 0, 0], k = 3 → 3), and a
+negative-residue case ([−6, 2, −7], k = 7 → 1: the hit is prefix −11,
+whose raw remainder −4 only becomes the matching 3 after `+ k`
+normalization).
+
 ---
 
 ## 10.10 Where this chapter leads
@@ -1595,11 +1634,11 @@ lose to pattern problems are never the teams that didn't know the
 pattern — they are the teams that applied it after the precondition
 had died.
 
-*End of chapter. Code: `code/ch10_patterns/` — 22 programs (4 reference
-implementations + 10 cited-problem solutions + 8 original problems),
-57/57 tests passing under `./run_tests.sh`, all exact-diff (no special
+*End of chapter. Code: `code/ch10_patterns/` — 23 programs (4 reference
+implementations + 10 cited-problem solutions + 9 original problems),
+61/61 tests passing under `./run_tests.sh`, all exact-diff (no special
 judges in this chapter; every official example of every cited problem
-is a committed fixture), and 2 stress scripts cross-checking all 18
+is a committed fixture), and 2 stress scripts cross-checking all 19
 solutions against oracles that share no code with them — subset
 enumeration, permutation matching, endpoint-subset stabbing, event
 sweeps re-derived from scratch — 300 random instances each. The full

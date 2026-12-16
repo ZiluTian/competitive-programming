@@ -383,6 +383,12 @@ w("op10_8_kth_pair_sum", "4 2\n1 3 5 7\n", "6")              # sums 4,6,8,8,10,1
 w("op10_8_kth_pair_sum_last", "4 6\n1 3 5 7\n", "12")        # largest pair sum
 w("op10_8_kth_pair_sum_first", "4 1\n1 3 5 7\n", "4")        # smallest pair sum
 
+# ---- op10_9 Divisible by K -------------------------------------------------
+w("op10_9_divisible_by_k", "5 5\n2 -1 3 5 -2\n", "2")        # [-1,3,5,-2] and [5]
+w("op10_9_divisible_by_k_seed", "2 3\n0 0\n", "3")           # needs the cnt[0]=1 seed
+w("op10_9_divisible_by_k_zero", "3 3\n2 0 0\n", "3")         # zeros pad every window
+w("op10_9_divisible_by_k_negative", "3 7\n-6 2 -7\n", "1")   # negative residues
+
 # ---- reference templates (hand-computed, brute-checked above) ------------
 w("ref_two_pointers", "9\n1 8 6 2 5 4 8 3 7\n", "49")        # classic example
 assert brute_longest_k_distinct([1, 2, 1, 3, 2, 7, 4, 2], 2) == 3

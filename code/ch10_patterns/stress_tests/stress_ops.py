@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Stress test: all eight OP programs against independent oracles.
+"""Stress test: all nine OP programs against independent oracles.
 
 op10_1 closest pair sum   : O(n^2) pair scan (signed values)
 op10_2 shortest run       : O(n^2) window scan (positives)
@@ -9,6 +9,7 @@ op10_5 range count        : per-query linear count
 op10_6 closest subset sum : full 2^n subset enumeration (n <= 12)
 op10_7 maximum xor subset : full 2^n subset enumeration (n <= 12)
 op10_8 k-th pair sum      : sorted all-pairs-sums list (n <= 30, small vals)
+op10_9 divisible by k     : O(n^2) signed window-sum count (mixed signs)
 
 Usage: python3 stress_ops.py [iterations]   (default 300)
 """
@@ -101,6 +102,20 @@ def o_kth_pair(a, k):
     sums = sorted(a[i] + a[j]
                   for i in range(len(a)) for j in range(i + 1, len(a)))
     return sums[k - 1]
+
+
+def o_divisible_k(a, k):
+    """Count subarrays whose sum is divisible by k.  Python's % already
+    returns a non-negative residue for positive k, so this shares nothing
+    with the solution's C++ sign-normalization step."""
+    cnt = 0
+    for i in range(len(a)):
+        s = 0
+        for j in range(i, len(a)):
+            s += a[j]
+            if s % k == 0:
+                cnt += 1
+    return cnt
 
 
 # ------------------------------------------------------------- harness
@@ -214,5 +229,18 @@ for it in range(ITERS):
     if got != want:
         dump_failure("op10_8", inp, got, want)
 print(f"op10_8_kth_pair_sum: {ITERS} OK")
+
+# op10_9 Divisible by K: signed values, small k so residues collide densely
+exe = build("op10_9_divisible_by_k")
+for it in range(ITERS):
+    n = random.randint(1, 12)
+    a = [random.randint(-20, 20) for _ in range(n)]
+    k = random.randint(1, 12)
+    inp = f"{n} {k}\n{' '.join(map(str, a))}\n"
+    got = run(exe, inp).strip()
+    want = str(o_divisible_k(a, k))
+    if got != want:
+        dump_failure("op10_9", inp, got, want)
+print(f"op10_9_divisible_by_k: {ITERS} OK")
 
 print("\nAll OP stress tests passed.")
