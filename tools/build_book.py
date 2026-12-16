@@ -82,6 +82,16 @@ CHAPTERS = [
      "verified against oracles that share no code with it.",
      "The question is never 'which data structure?' but 'what must a "
      "structure store to answer this query?'"),
+    ("ch14_advanced_graph_algorithms.md", 14, "Advanced Graph Algorithms",
+     "The graph's hard machinery — strongly connected components by Kosaraju "
+     "and Tarjan, bridges and articulation points, binary-lifting and "
+     "Euler-tour LCA, state-augmented Dijkstra, Dinic max-flow with min-cut "
+     "extraction, node splitting, Kuhn and Hopcroft–Karp matching, and "
+     "Hierholzer's Euler circuits — every construction built from the input "
+     "graph, every algorithm checked against an oracle that shares no code "
+     "with it.",
+     "Most 'hard' graph problems are ordinary graph problems wearing a "
+     "modeling costume: name the object before you write the loop."),
     ("ch16_computational_geometry.md", 16, "Computational Geometry",
      "Exact primitives — signed area, orientation test, monotone chain, calipers — "
      "with an arithmetic plan that cannot overflow and cannot lie.",
@@ -99,11 +109,12 @@ GROUPS = [
                     "with the preconditions that license them, the greedy proofs "
                     "that turn pattern recognition into certainty, and the string "
                     "algorithms where hashing meets verification."},
-    {"name": "Advanced Topics", "label": "PART IV", "ids": [8, 9],
-     "description": "Chapters 13 and 16 — the data-structure toolkit that "
-                     "answers dynamic range queries at scale, and "
-                     "computational geometry with integer-first, exact "
-                     "arithmetic."},
+    {"name": "Advanced Topics", "label": "PART IV", "ids": [8, 9, 10],
+     "description": "Chapters 13, 14, and 16 — the data-structure toolkit "
+                     "that answers dynamic range queries at scale, the "
+                     "advanced graph algorithms where components and flow "
+                     "answer the hard questions, and computational geometry "
+                     "with integer-first, exact arithmetic."},
 ]
 
 HOME = {
@@ -113,7 +124,7 @@ HOME = {
              "five-hour contests.",
     "coverFoot": "Concepts → Technique →<br>Strategy.",
     "aside": {"label": "Book status",
-              "text": "Nine chapters complete (6–13 and 16), every worked example "
+              "text": "Ten chapters complete (6–14 and 16), every worked example "
                       "fixture-tested against runnable code; the full 22-chapter plan "
                       "lives in outline.md."},
 }
@@ -433,7 +444,7 @@ def main():
         print(f"{fname}: {len(blocks)} blocks {kinds} ({lessons[-1]['words']} words)")
 
     volume = {"day": 1, "title": "Competitive Programming — A Team's Handbook",
-              "status": "In progress — 9 of 22 chapters complete",
+              "status": "In progress — 10 of 22 chapters complete",
               "home": HOME, "groups": GROUPS, "lessons": lessons}
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(volume, ensure_ascii=False, separators=(",", ":")),
