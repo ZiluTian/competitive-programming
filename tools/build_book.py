@@ -66,6 +66,13 @@ CHAPTERS = [
      "different things.",
      "A greedy algorithm is a claim; a proof is what converts the claim into "
      "an algorithm you can trust under a hidden test."),
+    ("ch12_string_algorithms.md", 12, "String Algorithms",
+     "The string toolkit — polynomial hashing with a collision-safety ladder, "
+     "KMP and the Z-function, tries, Aho–Corasick, two-cursor rotation, and "
+     "Manacher's algorithm — every tool chosen by the constraint budget, and "
+     "every fingerprint backed by a verification story.",
+     "Strings are where verification meets probability: a wrong hash collides "
+     "silently, so every fingerprint ships with an oracle or a bound."),
     ("ch16_computational_geometry.md", 16, "Computational Geometry",
      "Exact primitives — signed area, orientation test, monotone chain, calipers — "
      "with an arithmetic plan that cannot overflow and cannot lie.",
@@ -77,12 +84,13 @@ GROUPS = [
      "description": "Chapters 6–8 — the structures and algorithms every regional "
                     "assumes you know: data structures, graph algorithms, dynamic "
                     "programming."},
-    {"name": "Problem-Solving Technique", "label": "PART III", "ids": [4, 5, 6],
-     "description": "Chapters 9–11 — deciding what to reach for: modeling story problems "
+    {"name": "Problem-Solving Technique", "label": "PART III", "ids": [4, 5, 6, 7],
+     "description": "Chapters 9–12 — deciding what to reach for: modeling story problems "
                     "into structures you already know, the recurring solution patterns "
-                    "with the preconditions that license them, and the greedy proofs "
-                    "that turn pattern recognition into certainty."},
-    {"name": "Advanced Topics", "label": "PART IV", "ids": [7],
+                    "with the preconditions that license them, the greedy proofs "
+                    "that turn pattern recognition into certainty, and the string "
+                    "algorithms where hashing meets verification."},
+    {"name": "Advanced Topics", "label": "PART IV", "ids": [8],
      "description": "Chapter 16 — computational geometry with integer-first, exact "
                     "arithmetic."},
 ]
@@ -94,7 +102,7 @@ HOME = {
              "five-hour contests.",
     "coverFoot": "Concepts → Technique →<br>Strategy.",
     "aside": {"label": "Book status",
-              "text": "Seven chapters complete (6–11 and 16), every worked example "
+              "text": "Eight chapters complete (6–12 and 16), every worked example "
                       "fixture-tested against runnable code; the full 22-chapter plan "
                       "lives in outline.md."},
 }
@@ -414,7 +422,7 @@ def main():
         print(f"{fname}: {len(blocks)} blocks {kinds} ({lessons[-1]['words']} words)")
 
     volume = {"day": 1, "title": "Competitive Programming — A Team's Handbook",
-              "status": "In progress — 7 of 22 chapters complete",
+              "status": "In progress — 8 of 22 chapters complete",
               "home": HOME, "groups": GROUPS, "lessons": lessons}
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(volume, ensure_ascii=False, separators=(",", ":")),
