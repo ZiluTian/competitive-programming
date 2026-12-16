@@ -92,6 +92,18 @@ CHAPTERS = [
      "with it.",
      "Most 'hard' graph problems are ordinary graph problems wearing a "
      "modeling costume: name the object before you write the loop."),
+    ("ch15_advanced_techniques.md", 15, "Advanced Techniques",
+     "The specialized tools that win hard problems — Sprague–Grundy for "
+     "impartial games (Nim, staircase games, subtraction games, Wythoff), "
+     "digit DP up to 10¹⁸, expectation via linearity and tail sums instead of "
+     "outcome enumeration, Mahonian counting by inversions, CDQ divide & "
+     "conquer for 3D dominance, binary search on the reals with a "
+     "fixed-iteration discipline — plus the chapter's meta-skill: knowing "
+     "WHEN a hard topic is actually needed.",
+     "Every tool here is the same idea wearing a costume: put the right "
+     "object into a state — a Grundy number, a digit prefix, an "
+     "expectation, a rank, an interval — and the hard part collapses into "
+     "a standard computation."),
     ("ch16_computational_geometry.md", 16, "Computational Geometry",
      "Exact primitives — signed area, orientation test, monotone chain, calipers — "
      "with an arithmetic plan that cannot overflow and cannot lie.",
@@ -109,12 +121,14 @@ GROUPS = [
                     "with the preconditions that license them, the greedy proofs "
                     "that turn pattern recognition into certainty, and the string "
                     "algorithms where hashing meets verification."},
-    {"name": "Advanced Topics", "label": "PART IV", "ids": [8, 9, 10],
-     "description": "Chapters 13, 14, and 16 — the data-structure toolkit "
-                     "that answers dynamic range queries at scale, the "
+    {"name": "Advanced Topics", "label": "PART IV", "ids": [8, 9, 10, 11],
+     "description": "Chapters 13, 14, 15, and 16 — the data-structure "
+                     "toolkit that answers dynamic range queries at scale, the "
                      "advanced graph algorithms where components and flow "
-                     "answer the hard questions, and computational geometry "
-                     "with integer-first, exact arithmetic."},
+                     "answer the hard questions, the specialized tools (game "
+                     "values, digit DP, expectation, CDQ, numerical search) "
+                     "that win hard problems, and computational geometry with "
+                     "integer-first, exact arithmetic."},
 ]
 
 HOME = {
@@ -124,7 +138,7 @@ HOME = {
              "five-hour contests.",
     "coverFoot": "Concepts → Technique →<br>Strategy.",
     "aside": {"label": "Book status",
-              "text": "Ten chapters complete (6–14 and 16), every worked example "
+              "text": "Eleven chapters complete (6–16), every worked example "
                       "fixture-tested against runnable code; the full 22-chapter plan "
                       "lives in outline.md."},
 }
@@ -444,7 +458,7 @@ def main():
         print(f"{fname}: {len(blocks)} blocks {kinds} ({lessons[-1]['words']} words)")
 
     volume = {"day": 1, "title": "Competitive Programming — A Team's Handbook",
-              "status": "In progress — 10 of 22 chapters complete",
+              "status": "In progress — 11 of 22 chapters complete",
               "home": HOME, "groups": GROUPS, "lessons": lessons}
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(volume, ensure_ascii=False, separators=(",", ":")),
