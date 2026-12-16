@@ -7,7 +7,7 @@ const writeStore=(key,value)=>{try{localStorage.setItem('competitive-book:'+key,
 let groups=[],metadata={},lessons=[];
 let active=null,completed=new Set(readStore('completed',[])),searchTerm='',textLevel=readStore('textLevel',0),focusMode=false,dataReady=false;
 const dayInfo={};
-const lessonLabel=id=>{const lesson=lessons.find(item=>item.id===id);return lesson?String(lesson.number):String(id)};
+const lessonLabel=id=>{const lesson=lessons.find(item=>item.id===id);return lesson?String(lesson.number).padStart(2,'0'):String(id)};
 const visibleLessons=()=>lessons.filter(lesson=>(lesson.day||1)===1);
 const visibleGroups=()=>groups.filter(group=>(group.day||1)===1);
 const S={
@@ -100,6 +100,6 @@ function loadBook(){
    dataReady=true;navigate();
   }).catch(error=>{$('#view').innerHTML=`<div class="home"><h1>${T('bootTitle')}</h1><p>${escapeHTML(error.message)}</p><p>${T('bootBody')}</p></div>`});
 }
-document.documentElement.dataset.theme=readStore('theme','dark');
+document.documentElement.dataset.theme=readStore('theme','light');
 applyTextSize();
 loadBook();
