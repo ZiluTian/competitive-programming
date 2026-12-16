@@ -372,7 +372,7 @@ the previous ones:
 
 That is the whole algorithm, in three lines per step:
 
-```
+```cpp
 for (int i = 1; i < n; i++) {
     int j = f[i - 1];
     while (j > 0 && P[i] != P[j]) j = f[j - 1];
