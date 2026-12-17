@@ -29,6 +29,23 @@ OUT = ROOT / "docs" / "assets" / "volume1.json"
 # Chapter file -> (chapter number, short title, summary, takeaway).
 # Order here is the reading order of the web book.
 CHAPTERS = [
+    ("ch01_landscape.md", 1, "The Landscape of Competitive Programming",
+     "The book's opening chapter and its compass — what competitive "
+     "programming is and how it differs from software engineering, the ICPC "
+     "format read as a coordination problem (three people, one machine, five "
+     "hours, one submission stream, a penalty for every wrong submission), "
+     "the other circuits for context and why ICPC is its own sport, the "
+     "anatomy of a problem (statement, constraints as setter intent, "
+     "examples as format contract, judging and its verdicts), and a full "
+     "start-to-finish tour of an original problem — statement, brute force "
+     "as oracle, the sort-plus-two-pointer idea traced step by step, the "
+     "overflow trap the maximum input springs, and the fixture-and-stress "
+     "harness that closes the loop; the modeling mindset gets its first "
+     "operational pass on a second original problem, and the team chapters "
+     "get their first taste of the pen-and-keyboard division of labor.",
+     "Competitive programming is translation — story to model, model to "
+     "algorithm, algorithm to bytes a judge accepts — and the teams that win "
+     "do each translation on paper before they pay for it in keystrokes."),
     ("ch02_cpp_toolkit.md", 2, "C++ for Competitive Programming",
      "The language and workflow layer — the one compile command and the "
      "warnings that matter, the essential STL with its two traps (unordered "
@@ -165,27 +182,30 @@ CHAPTERS = [
 
 GROUPS = [
     {"name": "Foundations", "label": "PART I", "ids": [1, 2, 3],
-     "description": "Chapter 2 — the C++ toolkit and the test harness every "
-                     "later chapter assumes; Chapter 3 — the budget model and "
-                     "the constraint-reading skill (the complexity ladder, the "
-                     "fits verdict, commit-or-abandon) that turns every "
-                     "constraint pair into a complexity verdict; and Chapter 4, "
-                     "the mathematics toolkit (divisor sieves, factorization, "
-                     "modular arithmetic, combinatorics, matrix exponentiation) "
-                     "that a third of every problem set draws on; the landscape "
-                     "chapter completes the part as it lands."},
-    {"name": "Core Algorithms & Data Structures", "label": "PART II", "ids": [4, 5, 6, 7],
-     "description": "Chapters 5–8 — the structures and algorithms every regional "
-                    "assumes you know: sorting, searching, and binary search "
-                    "(the bounds family, monotone predicates, order statistics), "
+     "description": "Chapter 1 — the landscape: what a contest is, how a "
+                     "team plays one, and a start-to-finish tour of a solved "
+                     "problem; Chapter 2 — the C++ toolkit and the test "
+                     "harness every later chapter assumes; Chapter 3 — the "
+                     "budget model and the constraint-reading skill (the "
+                     "complexity ladder, the fits verdict, commit-or-abandon) "
+                     "that turns every constraint pair into a complexity "
+                     "verdict."},
+    {"name": "Core Algorithms & Data Structures", "label": "PART II",
+     "ids": [4, 5, 6, 7, 8],
+     "description": "Chapters 4–8 — the mathematics toolkit a third of every "
+                    "problem set draws on (divisor sieves, factorization, "
+                    "modular arithmetic, combinatorics, matrix exponentiation), "
+                    "and the structures and algorithms every regional assumes "
+                    "you know: sorting, searching, and binary search (the "
+                    "bounds family, monotone predicates, order statistics), "
                     "data structures, graph algorithms, dynamic programming."},
-    {"name": "Problem-Solving Technique", "label": "PART III", "ids": [8, 9, 10, 11],
+    {"name": "Problem-Solving Technique", "label": "PART III", "ids": [9, 10, 11, 12],
      "description": "Chapters 9–12 — deciding what to reach for: modeling story problems "
                     "into structures you already know, the recurring solution patterns "
                     "with the preconditions that license them, the greedy proofs "
                     "that turn pattern recognition into certainty, and the string "
                     "algorithms where hashing meets verification."},
-    {"name": "Advanced Topics", "label": "PART IV", "ids": [12, 13, 14, 15],
+    {"name": "Advanced Topics", "label": "PART IV", "ids": [13, 14, 15, 16],
      "description": "Chapters 13, 14, 15, and 16 — the data-structure "
                      "toolkit that answers dynamic range queries at scale, the "
                      "advanced graph algorithms where components and flow "
@@ -202,7 +222,7 @@ HOME = {
              "five-hour contests.",
     "coverFoot": "Concepts → Technique →<br>Strategy.",
     "aside": {"label": "Book status",
-              "text": "Fifteen chapters complete (2–16), every worked example "
+              "text": "Sixteen chapters complete (1–16), every worked example "
                       "fixture-tested against runnable code; the full 22-chapter plan "
                       "lives in outline.md."},
 }
@@ -522,7 +542,7 @@ def main():
         print(f"{fname}: {len(blocks)} blocks {kinds} ({lessons[-1]['words']} words)")
 
     volume = {"day": 1, "title": "Competitive Programming — A Team's Handbook",
-              "status": "In progress — 15 of 22 chapters complete",
+              "status": "In progress — 16 of 22 chapters complete",
               "home": HOME, "groups": GROUPS, "lessons": lessons}
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(volume, ensure_ascii=False, separators=(",", ":")),
