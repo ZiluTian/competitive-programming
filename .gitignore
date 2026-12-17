@@ -13,3 +13,6 @@ __pycache__/
 *~
 # ASan/UBSan verification builds (same rationale as build/)
 build_asan/
+
+# Scratch/debug workdirs (compiled binaries + large test inputs)
+.dbg/

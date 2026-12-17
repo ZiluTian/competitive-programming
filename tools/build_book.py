@@ -273,6 +273,62 @@ CHAPTERS = [
      "for."),
 ]
 
+# Appendix file -> (letter, title, summary, takeaway).  Appendices are
+# reference artifacts, not chapters: they carry a letter label (A–E), get
+# ids after the 22 chapters (23–27), and form their own web-book group.
+APPENDICES = [
+    ("appendix_a_template.md", "A", "The C++ Contest Template",
+     "The team's paste-ready starter (code/template.cpp): fast I/O, the "
+     "book's typedefs, and the small shared library — floordiv/ceildiv, "
+     "print128, modpow — quoted verbatim, with the minute-0 contest "
+     "ritual and the smoke test that exercises the exact pasted bytes.",
+     "The template is pasted at minute 0, before the first problem is "
+     "read — a skeleton that is never a surprise is one you can extend "
+     "at 4:30 AM."),
+    ("appendix_b_complexity.md", "B", "The Complexity Cheat Sheet",
+     "Chapter 3's budget model condensed to one table: constraint size "
+     "in, viable algorithm out — the ladder's exact fixture-verified "
+     "boundaries (n log n dies at 4,347,827; n² at 10,001; n³ at 465; "
+     "2ⁿ at 27; n! at 12), the two-parameter rule, the read-the-"
+     "constraint-backwards scan, and a common-technique complexity "
+     "quick reference cross-referenced to the chapters that teach it.",
+     "Read the constraint, not the problem — the maximum n already told "
+     "you which complexities fit, and the intended algorithm is the "
+     "fastest one that fits with margin."),
+    ("appendix_c_formulas.md", "C", "The Formula & Identity Reference",
+     "The book's standing formula reference: number theory and "
+     "combinatorics (Ch. 4) and geometry (Ch. 16) as one-liners, each "
+     "cross-referenced to the chapter that derives it — and every "
+     "identity checked by appendices/verify_formulas.py (63 exact-"
+     "arithmetic checks) so the reference cannot carry a formula that "
+     "does not hold.",
+     "Every formula here is a one-liner you should be able to derive, "
+     "not just recall — a formula you cannot re-derive is one you will "
+     "misapply at minute 200."),
+    ("appendix_d_glossary.md", "D", "The Glossary",
+     "The book's shared vocabulary in one place: the notation the book "
+     "establishes (OP, P, drill, fixture, oracle, stress test, harness, "
+     "colophon, growth band, practice loop, roles, the six-stage loop), "
+     "the contest verdicts and scoreboard jargon (AC, WA, TLE, RE, MLE, "
+     "penalty, freeze), and one-line algorithm/data-structure and math "
+     "definitions — each book-specific term cross-referenced to the "
+     "chapter that establishes it.",
+     "A term defined once here is a term the book never has to "
+     "re-explain — the glossary is the shared vocabulary the whole book "
+     "is written in."),
+    ("appendix_e_problems.md", "E", "Selected Problems with Full Solutions",
+     "The book's curated study set: eight problems spanning the technical "
+     "core (exponentiation, binary search on the answer, edit distance, "
+     "the exchange argument, KMP, the convex hull) and the strategy "
+     "chapters' own arithmetic anchors (the standings table, the "
+     "sustainable routine) — each mapped to the chapter section that "
+     "teaches it and the committed, tested program that proves its "
+     "solution, with the six cited CSES links re-verified at write time.",
+     "A curated problem is worth ten random ones — each entry below is "
+     "mapped to the chapter that teaches its technique and to the tested "
+     "program that proves its solution."),
+]
+
 GROUPS = [
     {"name": "Foundations", "label": "PART I", "ids": [1, 2, 3],
      "description": "Chapter 1 — the landscape: what a contest is, how a "
@@ -347,9 +403,9 @@ HOME = {
              "five-hour contests.",
     "coverFoot": "Concepts → Technique →<br>Strategy.",
     "aside": {"label": "Book status",
-              "text": "All 22 chapters complete (1–22), every worked example "
-                      "fixture-tested against runnable code; appendices A–E follow, "
-                      "and the full plan lives in outline.md."},
+              "text": "Complete — all 22 chapters (1–22) and appendices A–E, every "
+                      "worked example fixture-tested against runnable code, and the "
+                      "full plan lives in outline.md."},
 }
 
 FENCE = re.compile(r"^```(\w*)\s*$")
@@ -666,8 +722,65 @@ def main():
             kinds[b["type"]] = kinds.get(b["type"], 0) + 1
         print(f"{fname}: {len(blocks)} blocks {kinds} ({lessons[-1]['words']} words)")
 
+    # ---- appendices: reference artifacts with letter labels (A–E) ----
+    # ids run after the 22 chapters (23, 24, ...); each carries a `label`
+    # the web book renders as "APPENDIX A" instead of "CHAPTER n".
+    appendix_ids = []
+    for pos, (fname, letter, title, summary, takeaway) in enumerate(APPENDICES, start=1):
+        path = ROOT / "appendices" / fname
+        text = path.read_text(encoding="utf-8")
+        h1, blocks = parse_markdown(text)
+        if h1 is None:
+            sys.exit(f"error: {fname}: no H1 title found")
+        expected = f"Appendix {letter} · {title}"
+        if h1 != expected:
+            print(f"warning: {fname}: H1 is {h1!r}, metadata expects {expected!r}",
+                  file=sys.stderr)
+        if not blocks:
+            sys.exit(f"error: {fname}: parsed zero blocks")
+        # Anchor ids on every heading; the menu lists the h2 sections.
+        toc, seen = [], set()
+        for block in blocks:
+            if block["type"] != "heading":
+                continue
+            slug = slugify(block["text"])
+            variant = 2
+            while slug in seen:
+                slug = f"{slug}-{variant}"
+                variant += 1
+            seen.add(slug)
+            block["id"] = slug
+            if block["level"] == 2:
+                toc.append({"id": slug, "text": plain_text(block["text"]),
+                            "level": block["level"]})
+        aid = 22 + pos
+        appendix_ids.append(aid)
+        lessons.append({
+            "id": aid, "day": 1, "number": 0, "label": letter,
+            "title": title, "originalTitle": h1, "summary": summary,
+            "takeaway": takeaway, "source": f"appendices/{fname}",
+            "blocks": blocks, "toc": toc, "words": count_words(blocks),
+        })
+        kinds = {}
+        for b in blocks:
+            kinds[b["type"]] = kinds.get(b["type"], 0) + 1
+        print(f"{fname}: {len(blocks)} blocks {kinds} ({lessons[-1]['words']} words)")
+
+    if appendix_ids:
+        GROUPS.append({
+            "name": "Appendices", "label": "APPENDICES", "ids": appendix_ids,
+            "appendix": True,
+            "description": "The reference artifacts the team carries past "
+                           "the last chapter: the paste-ready contest "
+                           "template (A), the complexity cheat sheet (B), "
+                           "the formula and identity reference (C), the "
+                           "glossary (D), and the selected problems with "
+                           "full solutions (E).",
+        })
+
+
     volume = {"day": 1, "title": "Competitive Programming — A Team's Handbook",
-              "status": "In progress — 22 of 22 chapters complete; appendices in progress",
+              "status": "Complete — 22 chapters + appendices A–E",
               "home": HOME, "groups": GROUPS, "lessons": lessons}
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(volume, ensure_ascii=False, separators=(",", ":")),
