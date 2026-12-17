@@ -29,6 +29,17 @@ OUT = ROOT / "docs" / "assets" / "volume1.json"
 # Chapter file -> (chapter number, short title, summary, takeaway).
 # Order here is the reading order of the web book.
 CHAPTERS = [
+    ("ch02_cpp_toolkit.md", 2, "C++ for Competitive Programming",
+     "The language and workflow layer — the one compile command and the "
+     "warnings that matter, the essential STL with its two traps (unordered "
+     "iteration order is unspecified; bitsets are compile-time sized), fast "
+     "I/O and the EOF idiom, overflow discipline up to __int128, five "
+     "undefined-behavior bug classes with their real sanitizer diagnostics, "
+     "a personal template, and a two-pass test harness — every quoted output "
+     "line is captured output of committed code.",
+     "C++ buys speed by delegating responsibility: every container, operator, "
+     "and optimization is a contract — and the harness is how you notice when "
+     "you break one."),
     ("ch04_mathematics.md", 4, "Mathematics for Competitive Programming",
      "The number-theory and combinatorics toolkit — divisor-count sieves and "
      "divisor-block sums, SPF factorization of 10⁷ queries, modular "
@@ -139,24 +150,25 @@ CHAPTERS = [
 ]
 
 GROUPS = [
-    {"name": "Foundations", "label": "PART I", "ids": [1],
-     "description": "Chapter 4 — the mathematics toolkit (divisor sieves, "
-                    "factorization, modular arithmetic, combinatorics, matrix "
-                    "exponentiation) that a third of every problem set draws "
-                    "on; the landscape, C++ idiom, and complexity chapters "
-                    "complete the part as they land."},
-    {"name": "Core Algorithms & Data Structures", "label": "PART II", "ids": [2, 3, 4, 5],
+    {"name": "Foundations", "label": "PART I", "ids": [1, 2],
+     "description": "Chapter 2 — the C++ toolkit and the test harness every "
+                     "later chapter assumes — and Chapter 4, the mathematics "
+                     "toolkit (divisor sieves, factorization, modular "
+                     "arithmetic, combinatorics, matrix exponentiation) that "
+                     "a third of every problem set draws on; the landscape "
+                     "and complexity chapters complete the part as they land."},
+    {"name": "Core Algorithms & Data Structures", "label": "PART II", "ids": [3, 4, 5, 6],
      "description": "Chapters 5–8 — the structures and algorithms every regional "
                     "assumes you know: sorting, searching, and binary search "
                     "(the bounds family, monotone predicates, order statistics), "
                     "data structures, graph algorithms, dynamic programming."},
-    {"name": "Problem-Solving Technique", "label": "PART III", "ids": [6, 7, 8, 9],
+    {"name": "Problem-Solving Technique", "label": "PART III", "ids": [7, 8, 9, 10],
      "description": "Chapters 9–12 — deciding what to reach for: modeling story problems "
                     "into structures you already know, the recurring solution patterns "
                     "with the preconditions that license them, the greedy proofs "
                     "that turn pattern recognition into certainty, and the string "
                     "algorithms where hashing meets verification."},
-    {"name": "Advanced Topics", "label": "PART IV", "ids": [10, 11, 12, 13],
+    {"name": "Advanced Topics", "label": "PART IV", "ids": [11, 12, 13, 14],
      "description": "Chapters 13, 14, 15, and 16 — the data-structure "
                      "toolkit that answers dynamic range queries at scale, the "
                      "advanced graph algorithms where components and flow "
@@ -173,7 +185,7 @@ HOME = {
              "five-hour contests.",
     "coverFoot": "Concepts → Technique →<br>Strategy.",
     "aside": {"label": "Book status",
-              "text": "Thirteen chapters complete (4–16), every worked example "
+              "text": "Fourteen chapters complete (2, 4–16), every worked example "
                       "fixture-tested against runnable code; the full 22-chapter plan "
                       "lives in outline.md."},
 }
@@ -493,7 +505,7 @@ def main():
         print(f"{fname}: {len(blocks)} blocks {kinds} ({lessons[-1]['words']} words)")
 
     volume = {"day": 1, "title": "Competitive Programming — A Team's Handbook",
-              "status": "In progress — 13 of 22 chapters complete",
+              "status": "In progress — 14 of 22 chapters complete",
               "home": HOME, "groups": GROUPS, "lessons": lessons}
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(volume, ensure_ascii=False, separators=(",", ":")),

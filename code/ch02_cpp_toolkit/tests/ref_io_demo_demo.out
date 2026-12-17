@@ -1,0 +1,6 @@
+tokens: read 6 integers, sum = 155
+tokens: eof is set: yes (the stream is spent; that is what EOF means)
+trap: getline right after >> returns '' (length 0)
+fix: subsequent getline calls read real lines:
+fix:   10 20
+fix:   30 40 50

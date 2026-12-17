@@ -1,0 +1,16 @@
+vector: size=5 contents=1 3 4 5 5 front=1 back=5
+string: size=11 substr(0,4)=comp find("pet")=3 s[2]=m
+string: after append size=12 back=!
+array: size=5 sorted=1 1 4 5 9 get<2>=4
+tuple: 3 three 3.5
+tuple: sorted pairs: 1:alice 2:amy 2:bob
+deque: size=4 front=1 back=4
+set: contents=1 3 5 count(5)=1 count(4)=0
+map: in key order: apple=3 pear=5
+unordered_map: size=2 count("pear")=1 count("banana")=0 keys(sorted)= apple pear
+priority_queue: max-heap pops: 9 7 3 1
+priority_queue: min-heap pops: 1 3 7 9
+bitset: to_string=00001101 count=3
+bitset: after flip(1) set(5) to_string=00101111
+bitset: b&c=00000111 b|c=00101111 b^c=00101000
+bitset: b<<2=10111100 test(4)=0

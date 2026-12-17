@@ -1,0 +1,16 @@
+widths: sizeof(int)=4 sizeof(long long)=8
+widths: INT_MAX=2147483647 INT_MIN=-2147483648
+widths: LLONG_MAX=9223372036854775807 LLONG_MIN=-9223372036854775808
+unsigned: 0u - 1u = 4294967295
+unsigned: 4294967295u + 2u = 1
+safe: (long long)a * b = 10000000000
+safe: a * (long long)b = 10000000000
+division: -7 / 2 = -3   -7 % 2 = -1
+division: 7 / -2 = -3   7 % -2 = 1
+division: -7 / -2 = 3   -7 % -2 = -1
+identity: (a/b)*b + a%b == a for a=-7, b=2: yes
+floordiv: -7/2 -> -4   ceildiv: -7/2 -> -3
+floordiv: 7/3 -> 2   ceildiv: 7/3 -> 3
+ceildiv use: 10 people, boats of 3 -> 4 boats
+int128: 10^18 * 10^18 = 1000000000000000000000000000000000000
+int128: max = 170141183460469231731687303715884105727
