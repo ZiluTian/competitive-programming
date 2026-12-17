@@ -29,6 +29,19 @@ OUT = ROOT / "docs" / "assets" / "volume1.json"
 # Chapter file -> (chapter number, short title, summary, takeaway).
 # Order here is the reading order of the web book.
 CHAPTERS = [
+    ("ch04_mathematics.md", 4, "Mathematics for Competitive Programming",
+     "The number-theory and combinatorics toolkit — divisor-count sieves and "
+     "divisor-block sums, SPF factorization of 10⁷ queries, modular "
+     "exponentiation and Fermat's little theorem (including the exponentiation "
+     "tower), factorial-table binomials, inclusion–exclusion over subset "
+     "lattices, matrix exponentiation for linear recurrences at 10¹⁸, and "
+     "expectation by state differences — every technique chosen by the "
+     "constraint compass, every answer checked against oracles that share no "
+     "code with it.",
+     "The constraint tells you which structure the problem has — a sieve, a "
+     "block, a subset lattice, a matrix power — and every technique here is a "
+     "way of trading loop length for structure; once you name the structure, "
+     "the loop disappears."),
     ("ch06_data_structures.md", 6, "Data Structures",
      "Six workhorses for array problems — prefix sums, difference arrays, monotonic "
      "stacks and deques, union–find, Fenwick trees, sparse tables — chosen by a "
@@ -111,17 +124,23 @@ CHAPTERS = [
 ]
 
 GROUPS = [
-    {"name": "Core Algorithms & Data Structures", "label": "PART II", "ids": [1, 2, 3],
+    {"name": "Foundations", "label": "PART I", "ids": [1],
+     "description": "Chapter 4 — the mathematics toolkit (divisor sieves, "
+                    "factorization, modular arithmetic, combinatorics, matrix "
+                    "exponentiation) that a third of every problem set draws "
+                    "on; the landscape, C++ idiom, and complexity chapters "
+                    "complete the part as they land."},
+    {"name": "Core Algorithms & Data Structures", "label": "PART II", "ids": [2, 3, 4],
      "description": "Chapters 6–8 — the structures and algorithms every regional "
                     "assumes you know: data structures, graph algorithms, dynamic "
                     "programming."},
-    {"name": "Problem-Solving Technique", "label": "PART III", "ids": [4, 5, 6, 7],
+    {"name": "Problem-Solving Technique", "label": "PART III", "ids": [5, 6, 7, 8],
      "description": "Chapters 9–12 — deciding what to reach for: modeling story problems "
                     "into structures you already know, the recurring solution patterns "
                     "with the preconditions that license them, the greedy proofs "
                     "that turn pattern recognition into certainty, and the string "
                     "algorithms where hashing meets verification."},
-    {"name": "Advanced Topics", "label": "PART IV", "ids": [8, 9, 10, 11],
+    {"name": "Advanced Topics", "label": "PART IV", "ids": [9, 10, 11, 12],
      "description": "Chapters 13, 14, 15, and 16 — the data-structure "
                      "toolkit that answers dynamic range queries at scale, the "
                      "advanced graph algorithms where components and flow "
@@ -138,7 +157,7 @@ HOME = {
              "five-hour contests.",
     "coverFoot": "Concepts → Technique →<br>Strategy.",
     "aside": {"label": "Book status",
-              "text": "Eleven chapters complete (6–16), every worked example "
+              "text": "Twelve chapters complete (4 and 6–16), every worked example "
                       "fixture-tested against runnable code; the full 22-chapter plan "
                       "lives in outline.md."},
 }
@@ -458,7 +477,7 @@ def main():
         print(f"{fname}: {len(blocks)} blocks {kinds} ({lessons[-1]['words']} words)")
 
     volume = {"day": 1, "title": "Competitive Programming — A Team's Handbook",
-              "status": "In progress — 11 of 22 chapters complete",
+              "status": "In progress — 12 of 22 chapters complete",
               "home": HOME, "groups": GROUPS, "lessons": lessons}
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(volume, ensure_ascii=False, separators=(",", ":")),
