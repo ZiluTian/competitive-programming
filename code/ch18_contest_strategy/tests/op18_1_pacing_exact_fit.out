@@ -1,0 +1,5 @@
+C 10 10 ATTEMPT
+B 20 30 ATTEMPT
+A 30 60 ATTEMPT
+plan: 3
+slack: 0

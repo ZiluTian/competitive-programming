@@ -196,6 +196,17 @@ CHAPTERS = [
      "the share of attention; the team wins by keeping every mind on a "
      "different problem while the hands execute what the paper has already "
      "proven."),
+    ("ch18_contest_strategy.md", 18, "Contest Strategy & Time Management",
+     "The clock half of Part V: the opening scan and difficulty ranking, "
+     "the two-minute smell test that prices problems, the pacing plan — "
+     "cheapest-first prefix selection with a proof of optimality (the "
+     "exchange bound, verified exhaustively in the harness), the stuck "
+     "protocol (2×-estimate trigger, verifier calls the pivot, one-line "
+     "park), binary-search debugging and minimal reproducers, and the "
+     "checkpoint schedule that keeps the plan honest for five hours.",
+     "The clock is the only resource the score cannot see you spend — so "
+     "budget it in minutes, checkpoint it hourly, and let the arithmetic "
+     "of cheap-first decide what you attempt."),
 ]
 
 GROUPS = [
@@ -231,14 +242,16 @@ GROUPS = [
                      "values, digit DP, expectation, CDQ, numerical search) "
                      "that win hard problems, and computational geometry with "
                      "integer-first, exact arithmetic."},
-    {"name": "Contest Strategy & Teamwork", "label": "PART V", "ids": [17],
-     "description": "Chapter 17 — the team half of the contest answer: "
+     {"name": "Contest Strategy & Teamwork", "label": "PART V", "ids": [17, 18],
+      "description": "Chapters 17 and 18 — the team and the clock: "
                      "explicit roles with one-sentence handoffs, names and "
                      "notes, the two-lane machine strategy, the penalty "
                      "budget that prices every submission decision, and the "
-                     "drills that make the procedure instinct. Chapters 18 "
-                     "and 19 — the clock and the keyboard — complete the "
-                     "part as they land."},
+                     "drills that make the procedure instinct (Ch. 17); the "
+                     "opening scan, the smell test, the pacing plan with its "
+                     "optimality proof, the stuck protocol, and the "
+                     "checkpoint schedule (Ch. 18). Chapter 19 — the "
+                     "keyboard — completes the part as it lands."},
 ]
 
 HOME = {
@@ -248,7 +261,7 @@ HOME = {
              "five-hour contests.",
     "coverFoot": "Concepts → Technique →<br>Strategy.",
     "aside": {"label": "Book status",
-              "text": "Seventeen chapters complete (1–17), every worked example "
+              "text": "Eighteen chapters complete (1–18), every worked example "
                       "fixture-tested against runnable code; the full 22-chapter plan "
                       "lives in outline.md."},
 }
@@ -568,7 +581,7 @@ def main():
         print(f"{fname}: {len(blocks)} blocks {kinds} ({lessons[-1]['words']} words)")
 
     volume = {"day": 1, "title": "Competitive Programming — A Team's Handbook",
-              "status": "In progress — 17 of 22 chapters complete",
+              "status": "In progress — 18 of 22 chapters complete",
               "home": HOME, "groups": GROUPS, "lessons": lessons}
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(volume, ensure_ascii=False, separators=(",", ":")),
