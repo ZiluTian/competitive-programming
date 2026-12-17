@@ -252,6 +252,25 @@ CHAPTERS = [
      "Solving problems builds skill; sitting mocks builds a team — the "
      "difference is the clock, the machine, and the two people beside "
      "you."),
+    ("ch22_resources.md", 22, "Resources & Going Beyond",
+     "The book's final chapter and handoff: why the book ends where it "
+     "begins (the craft is procedures, and the routine outlasts the book "
+     "only if it is kept), the archives where the practice continues "
+     "(Codeforces, AtCoder, USACO, past ICPC regionals and world "
+     "finals), the canonical references that stand behind it "
+     "(CP-Algorithms, the USACO Guide, the Competitive Programmer's "
+     "Handbook, cppreference, the editorial culture), the chapter's "
+     "arithmetic anchor — an original sustainable-routine greedy (make "
+     "every week of a practice season sustainable under a weekly "
+     "threshold by resting the largest days first, with an "
+     "exchange-argument optimality proof) — the community that keeps a "
+     "team current and un-alone, the routine that outlasts the book "
+     "(daily queue, weekly plan, monthly mock, per-technique schedule), "
+     "and the final word pointing to the appendices the team carries "
+     "forward.",
+     "A book is a starting hand, not a finish line — the team that keeps "
+     "the routine after the last page is the team the book was written "
+     "for."),
 ]
 
 GROUPS = [
@@ -301,21 +320,24 @@ GROUPS = [
                      "bound argument, the derived edge list, the "
                      "common-killer catalog, and the endgame discipline "
                      "that protects an AC (Ch. 19). Part V complete."},
-     {"name": "Practice & Training", "label": "PART VI", "ids": [20, 21],
-      "description": "Chapters 20 and 21 — the habit and the calendar: "
-                     "the between-contest machinery (the durability "
-                     "argument, the band-and-growth-zone choice rule, the "
-                     "four-step practice loop, the review scheduler that "
-                     "turns the notebook into a computed plan, upsolving "
-                     "as the growth metric, and the structural view of "
-                     "the rating climb) (Ch. 20); the transfer argument, "
-                     "the anatomy of an effective mock, the standings "
-                     "table that scores the submission log through the "
-                     "full tie-break chain with dense ranks, the "
-                     "post-mortem as procedure, the weekly/monthly "
+     {"name": "Practice & Training", "label": "PART VI", "ids": [20, 21, 22],
+      "description": "Chapters 20, 21, and 22 — the habit, the calendar, "
+                     "and the handoff: the between-contest machinery (the "
+                     "durability argument, the band-and-growth-zone choice "
+                     "rule, the four-step practice loop, the review "
+                     "scheduler that turns the notebook into a computed "
+                     "plan, upsolving as the growth metric, and the "
+                     "structural view of the rating climb) (Ch. 20); the "
+                     "transfer argument, the anatomy of an effective mock, "
+                     "the standings table that scores the submission log "
+                     "through the full tie-break chain with dense ranks, "
+                     "the post-mortem as procedure, the weekly/monthly "
                      "training plan, and the contest progression path "
-                     "(Ch. 21). Chapter 22 — the resources — completes "
-                     "the part as it lands."},
+                     "(Ch. 21); the handoff past the book — the archives, "
+                     "the canonical references, the community, and the "
+                     "sustainable routine that outlasts the last page, "
+                     "anchored by the sustainable-routine greedy (Ch. 22). "
+                     "Part VI complete; all 22 chapters delivered."},
 ]
 
 HOME = {
@@ -325,9 +347,9 @@ HOME = {
              "five-hour contests.",
     "coverFoot": "Concepts → Technique →<br>Strategy.",
     "aside": {"label": "Book status",
-              "text": "Twenty-one chapters complete (1–21), every worked example "
-                      "fixture-tested against runnable code; the full 22-chapter plan "
-                      "lives in outline.md."},
+              "text": "All 22 chapters complete (1–22), every worked example "
+                      "fixture-tested against runnable code; appendices A–E follow, "
+                      "and the full plan lives in outline.md."},
 }
 
 FENCE = re.compile(r"^```(\w*)\s*$")
@@ -645,7 +667,7 @@ def main():
         print(f"{fname}: {len(blocks)} blocks {kinds} ({lessons[-1]['words']} words)")
 
     volume = {"day": 1, "title": "Competitive Programming — A Team's Handbook",
-              "status": "In progress — 21 of 22 chapters complete",
+              "status": "In progress — 22 of 22 chapters complete; appendices in progress",
               "home": HOME, "groups": GROUPS, "lessons": lessons}
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(volume, ensure_ascii=False, separators=(",", ":")),
