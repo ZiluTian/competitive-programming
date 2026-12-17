@@ -178,6 +178,24 @@ CHAPTERS = [
      "Exact primitives — signed area, orientation test, monotone chain, calipers — "
      "with an arithmetic plan that cannot overflow and cannot lie.",
      "Make every comparison exact whenever the inputs are integers."),
+    ("ch17_icpc_team_dynamics.md", 17, "ICPC Team Dynamics",
+     "Part V opens with the team half of the answer — the format's "
+     "arithmetic turned into procedure: why three individuals lose (the "
+     "single-keyboard bottleneck splits all work into serial keyboard work "
+     "and parallel paper work), the three explicit roles (primary "
+     "keyboarder, algorithm lead, verifier/researcher) with one-sentence "
+     "handoffs and rotation, communication under pressure (problem names, "
+     "the four-item note sheet, one voice), the two-lane machine strategy "
+     "(paper first, keyboard only for what paper has proven), the "
+     "chapter's arithmetic anchor — an original problem computing the ICPC "
+     "penalty budget (first acceptance + 20 minutes per prior WA) from a "
+     "submission log, with the strategic point that the score never prices "
+     "time spent — plus the five-hour emotional arc, momentum and morale "
+     "management, and four team drills.",
+     "With one keyboard per team the bottleneck is never the code — it is "
+     "the share of attention; the team wins by keeping every mind on a "
+     "different problem while the hands execute what the paper has already "
+     "proven."),
 ]
 
 GROUPS = [
@@ -213,6 +231,14 @@ GROUPS = [
                      "values, digit DP, expectation, CDQ, numerical search) "
                      "that win hard problems, and computational geometry with "
                      "integer-first, exact arithmetic."},
+    {"name": "Contest Strategy & Teamwork", "label": "PART V", "ids": [17],
+     "description": "Chapter 17 — the team half of the contest answer: "
+                     "explicit roles with one-sentence handoffs, names and "
+                     "notes, the two-lane machine strategy, the penalty "
+                     "budget that prices every submission decision, and the "
+                     "drills that make the procedure instinct. Chapters 18 "
+                     "and 19 — the clock and the keyboard — complete the "
+                     "part as they land."},
 ]
 
 HOME = {
@@ -222,7 +248,7 @@ HOME = {
              "five-hour contests.",
     "coverFoot": "Concepts → Technique →<br>Strategy.",
     "aside": {"label": "Book status",
-              "text": "Sixteen chapters complete (1–16), every worked example "
+              "text": "Seventeen chapters complete (1–17), every worked example "
                       "fixture-tested against runnable code; the full 22-chapter plan "
                       "lives in outline.md."},
 }
@@ -542,7 +568,7 @@ def main():
         print(f"{fname}: {len(blocks)} blocks {kinds} ({lessons[-1]['words']} words)")
 
     volume = {"day": 1, "title": "Competitive Programming — A Team's Handbook",
-              "status": "In progress — 16 of 22 chapters complete",
+              "status": "In progress — 17 of 22 chapters complete",
               "home": HOME, "groups": GROUPS, "lessons": lessons}
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(volume, ensure_ascii=False, separators=(",", ":")),
