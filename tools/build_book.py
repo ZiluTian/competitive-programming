@@ -42,6 +42,21 @@ CHAPTERS = [
      "block, a subset lattice, a matrix power — and every technique here is a "
      "way of trading loop length for structure; once you name the structure, "
      "the loop disappears."),
+    ("ch05_sorting_searching.md", 5, "Sorting, Searching & Binary Search",
+     "The workhorse technique layer — comparators as legal total orders, the "
+     "bounds family (lower_bound/upper_bound, hand-rolled and STL), the "
+     "half-open binary-search loop with its two shapes and rounding rule, "
+     "binary search on the answer with provable range endpoints, structure "
+     "recognition in rotated arrays, searches inside ordered sets and heaps "
+     "while they update, and order statistics by Fenwick binary lifting — "
+     "every predicate monotone, every range endpoint a proof, every answer "
+     "cross-checked against oracles that share no code with it.",
+     "Every technique here is a way of asking less: sorting asks \"are these "
+     "equal?\" once per neighbour instead of once per pair, binary search "
+     "asks \"which side?\" log n times instead of scanning, and binary search "
+     "on the answer turns \"find the best value\" into \"find the boundary of "
+     "a yes/no question that never flips back\" — the whole craft is knowing "
+     "which monotone question your problem is hiding."),
     ("ch06_data_structures.md", 6, "Data Structures",
      "Six workhorses for array problems — prefix sums, difference arrays, monotonic "
      "stacks and deques, union–find, Fenwick trees, sparse tables — chosen by a "
@@ -130,17 +145,18 @@ GROUPS = [
                     "exponentiation) that a third of every problem set draws "
                     "on; the landscape, C++ idiom, and complexity chapters "
                     "complete the part as they land."},
-    {"name": "Core Algorithms & Data Structures", "label": "PART II", "ids": [2, 3, 4],
-     "description": "Chapters 6–8 — the structures and algorithms every regional "
-                    "assumes you know: data structures, graph algorithms, dynamic "
-                    "programming."},
-    {"name": "Problem-Solving Technique", "label": "PART III", "ids": [5, 6, 7, 8],
+    {"name": "Core Algorithms & Data Structures", "label": "PART II", "ids": [2, 3, 4, 5],
+     "description": "Chapters 5–8 — the structures and algorithms every regional "
+                    "assumes you know: sorting, searching, and binary search "
+                    "(the bounds family, monotone predicates, order statistics), "
+                    "data structures, graph algorithms, dynamic programming."},
+    {"name": "Problem-Solving Technique", "label": "PART III", "ids": [6, 7, 8, 9],
      "description": "Chapters 9–12 — deciding what to reach for: modeling story problems "
                     "into structures you already know, the recurring solution patterns "
                     "with the preconditions that license them, the greedy proofs "
                     "that turn pattern recognition into certainty, and the string "
                     "algorithms where hashing meets verification."},
-    {"name": "Advanced Topics", "label": "PART IV", "ids": [9, 10, 11, 12],
+    {"name": "Advanced Topics", "label": "PART IV", "ids": [10, 11, 12, 13],
      "description": "Chapters 13, 14, 15, and 16 — the data-structure "
                      "toolkit that answers dynamic range queries at scale, the "
                      "advanced graph algorithms where components and flow "
@@ -157,7 +173,7 @@ HOME = {
              "five-hour contests.",
     "coverFoot": "Concepts → Technique →<br>Strategy.",
     "aside": {"label": "Book status",
-              "text": "Twelve chapters complete (4 and 6–16), every worked example "
+              "text": "Thirteen chapters complete (4–16), every worked example "
                       "fixture-tested against runnable code; the full 22-chapter plan "
                       "lives in outline.md."},
 }
@@ -477,7 +493,7 @@ def main():
         print(f"{fname}: {len(blocks)} blocks {kinds} ({lessons[-1]['words']} words)")
 
     volume = {"day": 1, "title": "Competitive Programming — A Team's Handbook",
-              "status": "In progress — 12 of 22 chapters complete",
+              "status": "In progress — 13 of 22 chapters complete",
               "home": HOME, "groups": GROUPS, "lessons": lessons}
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(volume, ensure_ascii=False, separators=(",", ":")),

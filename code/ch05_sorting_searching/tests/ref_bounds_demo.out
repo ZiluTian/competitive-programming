@@ -1,0 +1,10 @@
+x=2 lo=1 hi=4 cnt=3 present=1
+x=4 lo=5 hi=5 cnt=0 present=0
+x=7 lo=7 hi=8 cnt=1 present=1
+x=8 lo=8 hi=8 cnt=0 present=0
+[2,5] cnt=6
+[1,1] cnt=1
+[6,6] cnt=0
+[4,6] cnt=2
+equal_range(2) = [1,4)
+hand-rolled agrees
