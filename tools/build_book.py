@@ -207,6 +207,19 @@ CHAPTERS = [
      "The clock is the only resource the score cannot see you spend — so "
      "budget it in minutes, checkpoint it hourly, and let the arithmetic "
      "of cheap-first decide what you attempt."),
+    ("ch19_implementation_under_pressure.md", 19, "Implementation Under Pressure",
+     "The keyboard half of Part V: named constants and the four-zone "
+     "solution shape, the assert taxonomy (bound / constraint / "
+     "invariant, with the __int128 self-check rule), the chapter's "
+     "arithmetic anchor — an original overflow audit whose constraint "
+     "set makes the worst-case sum 9*10^18, inside int64 with only "
+     "2.48% headroom (Chapter 3's TIGHT band applied to types) — "
+     "systematic testing (samples, then the five-slot derived edge "
+     "list), the common-killer catalog (WA from overflow, TLE from I/O "
+     "with a measured 0.048 s vs 0.220 s A/B, RE from bounds), and the "
+     "endgame discipline that protects a working AC.",
+     "The keyboarder's job is not to write code fast — it is to write "
+     "code once; robustness is not caution, it is throughput."),
 ]
 
 GROUPS = [
@@ -242,16 +255,20 @@ GROUPS = [
                      "values, digit DP, expectation, CDQ, numerical search) "
                      "that win hard problems, and computational geometry with "
                      "integer-first, exact arithmetic."},
-     {"name": "Contest Strategy & Teamwork", "label": "PART V", "ids": [17, 18],
-      "description": "Chapters 17 and 18 — the team and the clock: "
-                     "explicit roles with one-sentence handoffs, names and "
-                     "notes, the two-lane machine strategy, the penalty "
-                     "budget that prices every submission decision, and the "
-                     "drills that make the procedure instinct (Ch. 17); the "
-                     "opening scan, the smell test, the pacing plan with its "
-                     "optimality proof, the stuck protocol, and the "
-                     "checkpoint schedule (Ch. 18). Chapter 19 — the "
-                     "keyboard — completes the part as it lands."},
+     {"name": "Contest Strategy & Teamwork", "label": "PART V", "ids": [17, 18, 19],
+      "description": "Chapters 17, 18, and 19 — the team, the clock, and "
+                     "the keyboard: explicit roles with one-sentence "
+                     "handoffs, names and notes, the two-lane machine "
+                     "strategy, the penalty budget that prices every "
+                     "submission decision, and the drills that make the "
+                     "procedure instinct (Ch. 17); the opening scan, the "
+                     "smell test, the pacing plan with its optimality "
+                     "proof, the stuck protocol, and the checkpoint "
+                     "schedule (Ch. 18); named constants, the assert "
+                     "taxonomy, the overflow audit with its 2.48%-headroom "
+                     "bound argument, the derived edge list, the "
+                     "common-killer catalog, and the endgame discipline "
+                     "that protects an AC (Ch. 19). Part V complete."},
 ]
 
 HOME = {
@@ -261,7 +278,7 @@ HOME = {
              "five-hour contests.",
     "coverFoot": "Concepts → Technique →<br>Strategy.",
     "aside": {"label": "Book status",
-              "text": "Eighteen chapters complete (1–18), every worked example "
+              "text": "Nineteen chapters complete (1–19), every worked example "
                       "fixture-tested against runnable code; the full 22-chapter plan "
                       "lives in outline.md."},
 }
@@ -581,7 +598,7 @@ def main():
         print(f"{fname}: {len(blocks)} blocks {kinds} ({lessons[-1]['words']} words)")
 
     volume = {"day": 1, "title": "Competitive Programming — A Team's Handbook",
-              "status": "In progress — 18 of 22 chapters complete",
+              "status": "In progress — 19 of 22 chapters complete",
               "home": HOME, "groups": GROUPS, "lessons": lessons}
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(volume, ensure_ascii=False, separators=(",", ":")),
