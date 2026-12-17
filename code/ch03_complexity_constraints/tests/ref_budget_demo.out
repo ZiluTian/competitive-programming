@@ -1,0 +1,50 @@
+n = 10, budget = 100000000
+c       1  FITS
+logn    4  FITS
+sqrtn   3  FITS
+n       10  FITS
+nlogn   40  FITS
+nsqrtn  30  FITS
+n2      100  FITS
+n3      1000  FITS
+exp2    1024  FITS
+n = 1000, budget = 100000000
+c       1  FITS
+logn    10  FITS
+sqrtn   31  FITS
+n       1000  FITS
+nlogn   10000  FITS
+nsqrtn  31000  FITS
+n2      1000000  FITS
+n3      1000000000  OVER
+exp2    OVER
+n = 200000, budget = 100000000
+c       1  FITS
+logn    18  FITS
+sqrtn   447  FITS
+n       200000  FITS
+nlogn   3600000  FITS
+nsqrtn  89400000  FITS
+n2      40000000000  OVER
+n3      8000000000000000  OVER
+exp2    OVER
+n = 1000000, budget = 100000000
+c       1  FITS
+logn    20  FITS
+sqrtn   1000  FITS
+n       1000000  FITS
+nlogn   20000000  FITS
+nsqrtn  1000000000  OVER
+n2      1000000000000  OVER
+n3      1000000000000000000  OVER
+exp2    OVER
+n = 1000000000, budget = 100000000
+c       1  FITS
+logn    30  FITS
+sqrtn   31622  FITS
+n       1000000000  OVER
+nlogn   30000000000  OVER
+nsqrtn  31622000000000  OVER
+n2      1000000000000000000  OVER
+n3      OVER
+exp2    OVER

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Shared helpers for the Ch. 5 stress tests: locate/compile binaries,
+"""Shared helpers for the Ch. 2 stress tests: locate/compile binaries,
 run them on generated inputs, and report mismatches."""
 import os
 import subprocess

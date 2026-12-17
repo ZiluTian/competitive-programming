@@ -1,0 +1,10 @@
+c 1 FITS
+logn 3 FITS
+sqrtn 2 FITS
+n 5 FITS
+nlogn 15 FITS
+nsqrtn 10 FITS
+n2 25 FITS
+n3 125 FITS
+exp2 32 FITS
+fits: 9

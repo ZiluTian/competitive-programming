@@ -11,7 +11,11 @@ Every structure here answers the same three questions. Ask them in order:
 1. **What is being asked?** sum? min? max? "nearest bigger element"? same group?
 2. **Does the data change** between queries (dynamic), or is it fixed (static)?
 3. **How many operations?** With n, q ≤ 2·10⁵, your budget is roughly 2·10⁷
-   elementary operations per second of time limit — so O(n log n) fits, O(n²)
+   elementary operations per second of time limit — a conservative planning
+   rate for structure choices whose inner-loop constants are not yet known
+   (Chapter 3 §3.1.2 reconciles it with the 10⁸ planning rule: same model,
+   two levels of uncertainty, and the structure verdict below is the same at
+   either rate) — so O(n log n) fits, O(n²)
    does not (4·10¹⁰ is hopeless). This is Chapter 3's constraint-reading skill
    applied to structure choice.
 
