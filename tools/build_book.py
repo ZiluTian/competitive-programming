@@ -235,6 +235,23 @@ CHAPTERS = [
      "Skill is not accumulated by solving problems — it is accumulated "
      "by repeating what you struggled with, on a schedule, until the "
      "struggle disappears."),
+    ("ch21_mock_contests.md", 21, "Mock Contests & Training Plans",
+     "Part VI's calendar chapter: the transfer argument (solving builds "
+     "skill, mocks build a team), the anatomy of an effective mock "
+     "(format, environment, roles run not assumed, public clock, freeze), "
+     "the chapter's arithmetic anchor — an original standings table "
+     "composing every team's score line (Ch. 17's penalty rule at league "
+     "scale: first AC + 20 per prior same-problem WA) and ranking it "
+     "through the full tie-break chain (solved desc, penalty asc, subs "
+     "asc, letter) with dense ranks that never skip — the mock-running "
+     "procedure, the post-mortem as procedure (standings read honestly, "
+     "verdict history walked, stuck moments dated, upsolve list "
+     "assigned), the weekly/monthly training plan, and the contest "
+     "progression path from finishing contests to contending at world "
+     "finals.",
+     "Solving problems builds skill; sitting mocks builds a team — the "
+     "difference is the clock, the machine, and the two people beside "
+     "you."),
 ]
 
 GROUPS = [
@@ -284,16 +301,21 @@ GROUPS = [
                      "bound argument, the derived edge list, the "
                      "common-killer catalog, and the endgame discipline "
                      "that protects an AC (Ch. 19). Part V complete."},
-     {"name": "Practice & Training", "label": "PART VI", "ids": [20],
-      "description": "Chapter 20 — the between-contest machinery: the "
-                     "durability argument, the band-and-growth-zone "
-                     "choice rule, the four-step practice loop (attempt, "
-                     "struggle, editorial, reimplement from scratch), the "
-                     "review scheduler that turns the notebook into a "
-                     "computed plan, upsolving as the growth metric, and "
-                     "the structural view of the rating climb. Chapters "
-                     "21 and 22 — the training plan and the resources — "
-                     "complete the part as they land."},
+     {"name": "Practice & Training", "label": "PART VI", "ids": [20, 21],
+      "description": "Chapters 20 and 21 — the habit and the calendar: "
+                     "the between-contest machinery (the durability "
+                     "argument, the band-and-growth-zone choice rule, the "
+                     "four-step practice loop, the review scheduler that "
+                     "turns the notebook into a computed plan, upsolving "
+                     "as the growth metric, and the structural view of "
+                     "the rating climb) (Ch. 20); the transfer argument, "
+                     "the anatomy of an effective mock, the standings "
+                     "table that scores the submission log through the "
+                     "full tie-break chain with dense ranks, the "
+                     "post-mortem as procedure, the weekly/monthly "
+                     "training plan, and the contest progression path "
+                     "(Ch. 21). Chapter 22 — the resources — completes "
+                     "the part as it lands."},
 ]
 
 HOME = {
@@ -303,7 +325,7 @@ HOME = {
              "five-hour contests.",
     "coverFoot": "Concepts → Technique →<br>Strategy.",
     "aside": {"label": "Book status",
-              "text": "Twenty chapters complete (1–20), every worked example "
+              "text": "Twenty-one chapters complete (1–21), every worked example "
                       "fixture-tested against runnable code; the full 22-chapter plan "
                       "lives in outline.md."},
 }
@@ -623,7 +645,7 @@ def main():
         print(f"{fname}: {len(blocks)} blocks {kinds} ({lessons[-1]['words']} words)")
 
     volume = {"day": 1, "title": "Competitive Programming — A Team's Handbook",
-              "status": "In progress — 20 of 22 chapters complete",
+              "status": "In progress — 21 of 22 chapters complete",
               "home": HOME, "groups": GROUPS, "lessons": lessons}
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(volume, ensure_ascii=False, separators=(",", ":")),
