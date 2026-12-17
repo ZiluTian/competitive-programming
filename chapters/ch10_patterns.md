@@ -61,27 +61,31 @@ is a complete, tested solution you can compile and run:
 
 ```bash
 cd code/ch10_patterns
-./run_tests.sh        # compiles all 23 programs, runs 61 tests
+./run_tests.sh        # compiles all 27 programs, runs 78 tests
 ```
 
-The harness is the Chapter 7/8/9 runner: 61 exact-diff fixtures (every
+The harness is the Chapter 7/8/9 runner: 78 exact-diff fixtures (every
 official example of every cited problem is committed), two stress
-scripts cross-checking all 19 solutions against oracles that share no
+scripts cross-checking all 23 solutions against oracles that share no
 code with them — 300 random instances each, with brute forces that
 enumerate subsets, permutations, and endpoint stabbing sets — and the
 whole suite passes under AddressSanitizer + UndefinedBehaviorSanitizer.
 There are no special judges in this chapter: every problem here has a
 unique numeric answer, so every fixture is an exact diff. The harness
-earned its keep twice during development, both times on *expected
-values* rather than solution code: the first draft of the Minimum
-Arrows fixture claimed one arrow could stab three intervals when the
-third needed an arrow of its own (recomputation said 2, not 1 — the
-fixture was fixed before it was ever committed), and the fixture
+earned its keep three times during development, all three times on
+*expected values* rather than solution code: the first draft of the
+Minimum Arrows fixture claimed one arrow could stab three intervals
+when the third needed an arrow of its own (recomputation said 2, not 1
+— the fixture was fixed before it was ever committed); the fixture
 generator's self-test — which asserts every oracle against the
 official examples before the generator will trust it — is what caught
 an off-by-one in my first brute-force gondola oracle, which had paired
 the heaviest child with someone but then recursed over an interval
-that still contained the paired child. Both belong in §10.8's pitfall
+that still contained the paired child; and the Balanced Bits base
+fixture went in hand-computed as 4 on [1, 0, 0, 1] when the true count
+is 3 — the fourth candidate, [0, 0, 1], holds two 0s against a single
+1, and the exact-diff run caught it the moment the solution was
+compiled against the fixture. All three belong in §10.8's pitfall
 list, where they are pitfall material: **expected values are as
 bug-prone as code, so they get verified too — by a second derivation,
 not by confidence.**
@@ -658,7 +662,113 @@ occupancy at every arrival instant directly. Fixtures: the official
 example, a nested stay (1–10 containing 2–3 → 2), and back-to-back
 stays (1–4, 5–9 → 1).
 
-### 10.3.3 The family's failure modes
+### 10.3.3 Variants of the idiom: what a bucket stores
+
+The counting idiom of §10.3.1 has exactly one degree of freedom:
+**what each bucket stores.** The grouping, the sweep, the `seen[0] = 1`
+seed, and the query-before-insert order never change — only the payload
+does, and the payload is chosen by the question:
+
+| Question about subarrays | Payload per bucket | Behavior |
+|---|---|---|
+| how many exist | count `cnt[r]` | grows with every member — each new prefix pairs with all earlier ones |
+| the longest one | first-occurrence index `first[r]` | frozen at first arrival — later starts are strictly dominated |
+| all pairs, or the best difference inside a bucket | the members themselves | every prefix lands in exactly one bucket, so still O(n) total |
+| the winner itself, not just its size | (min value, the index that achieved it) | value and index written in lockstep — a hit yields sum, l, r at once |
+
+The count variant never materializes a bucket. The map holds
+`residue → how many prefixes so far`, and that is sufficient because
+the number of pairs inside a bucket depends only on its size: a bucket
+ending with m members holds C(m,2) = m(m−1)/2 pairs, which the sweep
+accumulates as 0 + 1 + 2 + … + (m−1) — each arrival contributes the
+number of members already waiting. Membership is ephemeral: every
+prefix is looked at once, adds +1 to its bucket's counter, and is
+forgotten. In technical language, `cnt[r]` is a sufficient statistic
+for the question asked — storing members would be paying for
+information the question cannot use.
+
+The "longest" variant swaps the payload to the first-occurrence index,
+and two facts make a single integer enough. **Later starts are
+dominated:** fix a bucket whose members sit at prefix indices
+m₁ < m₂ < …; for any future endpoint j of the same residue, the
+candidate from m₁ is longest (same end, earliest start), so m₂, m₃ …
+can never win — they are *used* when they arrive but never *stored
+over* the first. **The last member needs no storage:** every candidate
+is evaluated at the moment its right endpoint arrives; at that moment
+one endpoint is the present (the loop variable j) and the other is the
+past (`first[r]` — the one thing the present cannot recompute). The
+bucket's last member is, by definition, a step whose residue is r, and
+the sweep visits every position exactly once — so the bucket's maximum
+is caught automatically, when it arrives as "now." (Answering only
+*after* the sweep would require storing `last[r]` as well and computing
+`last[r] − first[r]`; during the sweep, the timing collapses one
+endpoint into the loop variable. The fatal move is overwriting
+`first[r]` with a later arrival — that reports end − late_start.)
+
+Two corollaries are worth saying out loud, because both surprise the
+first time. **Nothing is invalidated:** the sweep never extends a
+subarray it has found — candidates are frozen at birth, and a new
+element only adds candidates. Sliding-window logic mutates one window
+and extension can invalidate it (that is why windows need monotonicity,
+§10.2.1); this idiom mutates nothing, so negative values are harmless.
+**The present consults only its own bucket:** the lookup key is
+computed from the present prefix's residue, so pairing across residues
+is impossible by construction — a step whose residue is not r
+contributes nothing to bucket r, correctly, because such a pair's sum
+would not be divisible by k. Completeness in one breath: every valid
+subarray is proposed exactly once — at its right endpoint, through the
+bucket of that endpoint's residue — and no invalid pairing is ever
+proposed.
+
+**Worked example.** a = [3, 2, 5, 1], k = 5. Prefixes P = [0, 3, 5,
+10, 11]; residues mod 5 are [0, 3, 0, 0, 1]:
+
+| j | a[j−1] | P[j] | residue | bucket action |
+|---|---|---|---|---|
+| 0 | — | 0 | 0 | seed: `first[0] = 0` |
+| 1 | 3 | 3 | 3 | new bucket: `first[3] = 1` |
+| 2 | 2 | 5 | 0 | hit → best = 2 − 0 = 2 → `[3, 2]`, sum 5 |
+| 3 | 5 | 10 | 0 | hit → best = 3 − 0 = 3 → `[3, 2, 5]`, sum 10 |
+| 4 | 1 | 11 | 1 | new bucket: `first[1] = 4` — bucket 0 is *not* consulted: 11 mod 5 = 1, not 0, so no subarray ending here can be divisible |
+
+Longest = 3, the subarray `[3, 2, 5]`. The counting variant on the same
+input: bucket 0 holds three prefixes (P[0], P[2], P[3]) → C(3,2) = 3
+pairs → answer 3 (`[3, 2]`, `[3, 2, 5]`, `[5]`). Both answers are 3 —
+a coincidence of this input, not a rule: two questions, two payloads.
+And the seed is load-bearing here too: drop `first[0] = 0` and the
+length-3 answer vanishes (its start *is* the empty prefix), collapsing
+the output to 1.
+
+```cpp
+// Longest subarray with sum divisible by k — §10.3.1's idiom with the
+// payload changed to the first-occurrence index. O(n) expected.
+unordered_map<long long, int> firstIdx;
+firstIdx[0] = 0;                            // P[0] = 0: the empty prefix, index 0
+long long pref = 0, best = 0;
+for (int j = 1; j <= n; ++j) {              // pref = P[j] after the add
+    pref += a[j - 1];
+    long long r = ((pref % k) + k) % k;
+    auto it = firstIdx.find(r);
+    if (it == firstIdx.end()) firstIdx[r] = j;         // record ONLY the first
+    else best = max(best, (long long)j - it->second);  // use, never overwrite
+}
+```
+
+The `if/else` asymmetry is the whole variant: a repeated residue is
+*used* but never *stored over*, which is what keeps the earliest start
+alive. §10.8's traps apply unchanged — sign-normalized residues, 64-bit
+prefix and answer accumulators — and the seed keeps its job: without
+it, every subarray starting at element 0 is lost. Verified against an
+O(n²) rescan on 300 random instances in two regimes (dense small k,
+and large values with k up to 10⁹), plus the all-zeros and
+negative-residue cases; the worked example's two answers were hand-
+traced and machine-checked. OP 10.10 poses this variant as an
+exercise, OP 10.11 works the table's third row — the running-minimum
+payload for the best difference inside a bucket — and OP 10.13 the
+table's fourth row: the same minimum carrying the index that achieved
+it, so a hit yields the winning subarray itself.
+
+### 10.3.4 The family's failure modes
 
 1. **Forgetting the `seen[0] = 1` seed.** Every subarray starting at
    index 0 vanishes from the count. The official example of P10.4
@@ -1338,7 +1448,7 @@ decision-style join.
 ### Original problems (written for this book)
 
 Every OP below has a complete, tested solution committed beside the
-chapter (`op10_1_closest_pair_sum.cpp` … `op10_9_divisible_by_k.cpp`,
+chapter (`op10_1_closest_pair_sum.cpp` … `op10_12_balanced_bits.cpp`,
 with fixtures in `tests/` and oracle checks in `stress_tests/`). Every
 example below was verified numerically before publication — each one
 is a committed fixture, and each solution is cross-checked against an
@@ -1603,7 +1713,174 @@ seed case ([0, 0], k = 3 → 3: without the seed every subarray starting
 at index 0 vanishes), a zero-padded case ([2, 0, 0], k = 3 → 3), and a
 negative-residue case ([−6, 2, −7], k = 7 → 1: the hit is prefix −11,
 whose raw remainder −4 only becomes the matching 3 after `+ k`
-normalization).
+normalization). The "longest" variant — same buckets, payload changed
+to a first-occurrence index — is developed in §10.3.3, with the
+worked example and the bucket-payload table; OP 10.10 and OP 10.11
+below turn that table's second and third rows into exercises.
+
+#### OP 10.10 — Longest Divisible Subarray · first-occurrence bucket 🟢
+
+**Definition.** Given n integers (negatives allowed) and a modulus k,
+find the length of the longest CONTIGUOUS subarray whose sum is
+divisible by k, or 0 if no such subarray exists.
+
+**Input.** First line: n and k. Second line: n integers (1 ≤ n ≤
+2·10⁵, |aᵢ| ≤ 10⁹, 1 ≤ k ≤ 10⁹).
+**Output.** One integer: the length of the longest such subarray, or 0.
+
+**Example.**
+```
+Input:            Output:
+5 5               4
+2 -1 3 5 -2
+```
+(−1 + 3 + 5 − 2 = 5, length 4; the single [5] is divisible too, but
+shorter.)
+
+*Sketch.* OP 10.9's buckets with §10.3.3's second payload: each
+residue bucket stores the FIRST-OCCURRENCE prefix index of its
+residue, frozen at first arrival — a later prefix with the same
+residue has the same endpoint but a later start, so it is strictly
+dominated and is used when it arrives but never stored over. That
+`if/else` asymmetry is the whole variant. Traps, all silent: the seed
+`first[0] = 0` (the empty prefix) is what keeps subarrays starting at
+index 0 alive; overwriting the stored index reports end − late_start
+(§10.3.3's fatal move); and C++ `%` keeps the dividend's sign, so
+negative prefixes need `((prefix % k) + k) % k`. The prefix reaches
+±2·10¹⁴ (`long long`); the length itself never exceeds n, and the map
+stays `int`-keyed since residues live in [0, k−1]. O(n). Verified
+against an O(n²) signed window-scan on 300 random instances in two
+regimes (dense small k; large values with k up to 10⁹); fixtures
+include the example above, the seed case ([5, 1], k = 5 → 1: without
+the seed even a one-element subarray starting at index 0 vanishes), a
+negative-residue case ([−3, 1, 2, 2], k = 6 → 3: the hit is prefix
+−3, whose raw remainder −3 only becomes 3 after `+ k` normalization),
+and a no-hit case ([1, 2], k = 7 → 0).
+
+#### OP 10.11 — Maximum Divisible Subarray · running-minimum bucket 🟡
+
+**Definition.** Given n integers (negatives allowed) and a modulus k,
+find the MAXIMUM sum of a CONTIGUOUS subarray whose sum is divisible
+by k; print 0 if no subarray sum is divisible by k.
+
+**Input.** First line: n and k. Second line: n integers (1 ≤ n ≤
+2·10⁵, |aᵢ| ≤ 10⁹, 1 ≤ k ≤ 10⁹).
+**Output.** One integer: the maximum such sum, or 0.
+
+**Example.**
+```
+Input:            Output:
+5 5               5
+2 -1 3 5 -2
+```
+(The divisible subarrays are [−1, 3, 5, −2] = 5 and the single [5] =
+5; the whole array sums to 7.)
+
+*Sketch.* §10.3.1's idiom with §10.3.3's third-row payload — the best
+difference inside a bucket. For a fixed right endpoint, the best
+divisible subarray ending there is P[j] − (smallest earlier prefix
+with the same residue), so each residue bucket stores the RUNNING
+MINIMUM of its members' prefix VALUES, and the sweep is OP 10.9's
+verbatim: seed `smallest[0] = 0`, query, then update. Three traps,
+all silent: storing elements instead of the minimum VALUE fabricates
+sums no subarray has; the query fires BEFORE the min-update, or every
+prefix pairs with itself and a phantom 0 leaks into the max; and
+"none found" must stay distinguishable from "the best sum is
+negative" — start at `LLONG_MIN` and map to 0 only at the very end,
+because an accumulator initialized to 0 can never print a negative
+answer. Prefixes and sums reach ±2·10¹⁴: `long long` everywhere, the
+map key stays `int`. O(n). Verified against an O(n²) signed
+window-scan on 300 random instances in two regimes (dense small k;
+large values with k up to 10⁹); fixtures include the example above,
+the negative-answer case ([−10, 3], k = 5 → −10), the whole-array
+case ([3, −1, 2], k = 4 → 4), and a no-hit case ([1, 2], k = 7 → 0).
+
+#### OP 10.12 — Balanced Bits · counting after a mapping 🟡
+
+**Definition.** Given n bits (0s and 1s), count the CONTIGUOUS
+subarrays containing an equal number of 0s and 1s.
+
+**Input.** First line: n. Second line: n integers, each 0 or 1
+(1 ≤ n ≤ 2·10⁵).
+**Output.** One integer: the number of balanced subarrays.
+
+**Example.**
+```
+Input:            Output:
+4                 3
+1 0 0 1
+```
+(Three: [1, 0], [0, 1], and [1, 0, 0, 1]. The window [0, 0, 1] looks
+balanced but holds two 0s against one 1 — that near-miss is why this
+example's expected value was re-derived before publication.)
+
+*Sketch.* Not a residue problem — a counting problem after a
+mapping. Send 0 → −1 and keep 1 → +1: a subarray is balanced exactly
+when its mapped sum is 0, i.e. when its two endpoint prefixes are
+EQUAL. The bucket key is therefore the mapped prefix VALUE, not a
+residue; since |prefix| ≤ n the keys are bounded, so a fixed array of
+size 2n+1 replaces the hash map; the payload is the count of earlier
+prefixes with that value, and the sweep is OP 10.9's verbatim: seed
+cnt[0] = 1 — the empty prefix counts as one seen prefix — query
+before insert. Two traps: the query must fire at EVERY step, not only
+when the prefix is 0, because pairs meet at any value (an
+`if (prefix == 0)` guard silently drops every pair that meets
+elsewhere); and the answer reaches n²/4 = 10¹⁰ on alternating bits at
+n = 2·10⁵ (every even-length window is balanced) — well past `int`
+range, so `long long`. O(n). Verified against an O(n²) mapped
+window-count on 300 random instances; fixtures include the example
+above, the single-bit case ([0] → 0), the all-same case ([0, 0, 0] →
+0), and the alternating case ([1, 0, 1] → 2).
+
+#### OP 10.13 — Maximum Divisible Span · (value, index) pair 🟡
+
+**Definition.** Given n integers (negatives allowed) and a modulus k,
+find the maximum-sum CONTIGUOUS subarray whose sum is divisible by k,
+and report the winner: its sum, then its 0-based inclusive endpoints
+`l` and `r`. Ties on the sum prefer the smaller `r`, then the smaller
+`l`. If no subarray sum is divisible by k, report `0 -1 -1`.
+
+**Input.** First line: n and k. Second line: n integers (1 ≤ n ≤
+2·10⁵, |aᵢ| ≤ 10⁹, 1 ≤ k ≤ 10⁹).
+**Output.** Three integers on one line: `sum l r` — or `0 -1 -1`.
+
+**Example.**
+```
+Input:            Output:
+4 5               5 0 1
+3 2 -1 4
+```
+([3, 2] = 5 and [2, −1, 4] = 5 tie on the sum; the tie-break takes
+the smaller right endpoint, r = 1.)
+
+*Sketch.* §10.3.3's table gets its fourth row: OP 10.11's running
+minimum now also carries the index that achieved it — a (value,
+index) pair, written in lockstep on every update — so a hit yields
+the winning subarray itself, not just its size. The sweep is OP
+10.11's — seed, query, then update — with three changes. The seed
+becomes `{0, −1}`: the empty prefix consumed no elements, so its
+stored index is −1, and a hit on a stored index j reconstructs the
+subarray as l = j + 1, r = i — every consumer of the payload must
+remember the +1. The query yields three things (sum, l, r) at once,
+and the best-so-far is stamped only when the candidate is a strict
+new maximum; strictness is also what makes both tie-breaks free —
+each iteration proposes exactly one candidate and r = i grows, so
+equal sums automatically keep the smaller r, and the strict-`<`
+min-update already stores the earliest index for the "then smaller
+l" clause. Three traps, all silent: using the stored index directly
+as l leaks the seed's −1 into the answer (l = −1 on a one-element
+hit); stamping the endpoints on every hit instead of only on
+improvement pairs the best sum with a later, weaker hit's endpoints;
+and value and index must move together on every write — a payload
+whose fields can disagree reports sums no subarray has. Prefixes and
+sums reach ±2·10¹⁴: `long long` everywhere, the map key stays
+`int`. O(n). Verified against an O(n²) enumeration applying the
+tie-break rule literally on 300 random instances in two regimes
+(dense small k; large values with k up to 10⁹); fixtures include the
+example above, the seed probe ([5], k = 5 → `5 0 0`), the tie case
+([5, 0] → `5 0 0`: the single [5] beats the whole array on the
+smaller r), the negative-answer case ([−10, 3] → `−10 0 0`), and a
+no-hit case ([1, 2], k = 7 → `0 -1 -1`).
 
 ---
 
@@ -1634,11 +1911,11 @@ lose to pattern problems are never the teams that didn't know the
 pattern — they are the teams that applied it after the precondition
 had died.
 
-*End of chapter. Code: `code/ch10_patterns/` — 23 programs (4 reference
-implementations + 10 cited-problem solutions + 9 original problems),
-61/61 tests passing under `./run_tests.sh`, all exact-diff (no special
+*End of chapter. Code: `code/ch10_patterns/` — 27 programs (4 reference
+implementations + 10 cited-problem solutions + 13 original problems),
+78/78 tests passing under `./run_tests.sh`, all exact-diff (no special
 judges in this chapter; every official example of every cited problem
-is a committed fixture), and 2 stress scripts cross-checking all 19
+is a committed fixture), and 2 stress scripts cross-checking all 23
 solutions against oracles that share no code with them — subset
 enumeration, permutation matching, endpoint-subset stabbing, event
 sweeps re-derived from scratch — 300 random instances each. The full

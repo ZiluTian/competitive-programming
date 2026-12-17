@@ -245,6 +245,65 @@ assert brute_subset_count([1, 2, 3, 2], 5) == 3, "CSES 1628 example"
 assert brute_max_xor_subarray([5, 1, 5, 9]) == 13, "CSES 1655 example"
 assert brute_apple_division([3, 2, 7, 4, 1]) == 1, "CSES 1623 example"
 
+def brute_longest_divisible(a, k):
+    """Longest contiguous subarray whose sum is divisible by k, or 0.
+    Python's % already returns a non-negative residue for positive k, so
+    this shares nothing with the solution's C++ sign-normalization step."""
+    best = 0
+    for i in range(len(a)):
+        s = 0
+        for j in range(i, len(a)):
+            s += a[j]
+            if s % k == 0 and j - i + 1 > best:
+                best = j - i + 1
+    return best
+
+
+def brute_max_divisible(a, k):
+    """Maximum sum of a contiguous subarray divisible by k, or 0 if none
+    exists.  best stays None until a hit, so an all-negative answer is
+    distinguishable from 'no hit' (the fixture the C++ LLONG_MIN sentinel
+    exists for)."""
+    best = None
+    for i in range(len(a)):
+        s = 0
+        for j in range(i, len(a)):
+            s += a[j]
+            if s % k == 0 and (best is None or s > best):
+                best = s
+    return 0 if best is None else best
+
+
+def brute_balanced_bits(a):
+    """Count contiguous subarrays with an equal number of 0s and 1s."""
+    cnt = 0
+    for i in range(len(a)):
+        s = 0
+        for j in range(i, len(a)):
+            s += 1 if a[j] == 1 else -1
+            if s == 0:
+                cnt += 1
+    return cnt
+
+
+def brute_max_span(a, k):
+    """(sum, l, r) of the max-sum contiguous subarray whose sum is
+    divisible by k; ties prefer the smaller r, then the smaller l.
+    Returns (0, -1, -1) when no subarray qualifies (best stays None,
+    so a negative answer stays distinguishable from 'no hit')."""
+    best = None
+    for i in range(len(a)):
+        s = 0
+        for j in range(i, len(a)):
+            s += a[j]
+            if s % k != 0:
+                continue
+            if (best is None or s > best[0] or
+                    (s == best[0] and (j, i) < (best[2], best[1]))):
+                best = (s, i, j)
+    return best if best is not None else (0, -1, -1)
+
+
 # ---- self-test: oracles vs a second coding on random tiny inputs -------
 random.seed(10)
 for _ in range(300):
@@ -291,6 +350,25 @@ for _ in range(300):
                 best = max(best, len(chosen))
         return best
     assert brute_max_intervals(movies) == alt_max_intervals(movies)
+    # divisible variants vs windows re-summed from scratch each time
+    kk = random.randint(1, 10)
+    assert brute_longest_divisible(a, kk) == max(
+        (j - i + 1 for i in range(n) for j in range(i, n)
+         if sum(a[i:j + 1]) % kk == 0), default=0)
+    assert brute_max_divisible(a, kk) == max(
+        (sum(a[i:j + 1]) for i in range(n) for j in range(i, n)
+         if sum(a[i:j + 1]) % kk == 0), default=0)
+    # balanced bits vs count-based re-derivation
+    bits = [random.randint(0, 1) for _ in range(n)]
+    assert brute_balanced_bits(bits) == sum(
+        1 for i in range(n) for j in range(i, n)
+        if bits[i:j + 1].count(1) == bits[i:j + 1].count(0))
+    # span: the literal tie-break rule vs a min over all qualifying
+    # windows under a different key (sum desc, then r asc, then l asc)
+    cands = [(sum(a[i:j + 1]), i, j) for i in range(n) for j in range(i, n)
+             if sum(a[i:j + 1]) % kk == 0]
+    assert brute_max_span(a, kk) == (
+        min(cands, key=lambda c: (-c[0], c[2], c[1])) if cands else (0, -1, -1))
 
 # ----------------------------------------------------------------- fixtures
 # Official CSES examples first, then hand-computed edge cases.
@@ -388,6 +466,31 @@ w("op10_9_divisible_by_k", "5 5\n2 -1 3 5 -2\n", "2")        # [-1,3,5,-2] and [
 w("op10_9_divisible_by_k_seed", "2 3\n0 0\n", "3")           # needs the cnt[0]=1 seed
 w("op10_9_divisible_by_k_zero", "3 3\n2 0 0\n", "3")         # zeros pad every window
 w("op10_9_divisible_by_k_negative", "3 7\n-6 2 -7\n", "1")   # negative residues
+
+# ---- op10_10 Longest Divisible Subarray -------------------------------------
+w("op10_10_longest_divisible_subarray", "5 5\n2 -1 3 5 -2\n", "4")  # [-1,3,5,-2]
+w("op10_10_longest_divisible_subarray_seed", "2 5\n5 1\n", "1")     # needs first[0]=0
+w("op10_10_longest_divisible_subarray_negative", "4 6\n-3 1 2 2\n", "3")  # prefix -3
+w("op10_10_longest_divisible_subarray_none", "2 7\n1 2\n", "0")       # no hit exists
+
+# ---- op10_11 Maximum Divisible Subarray -------------------------------------
+w("op10_11_maximum_divisible_subarray", "5 5\n2 -1 3 5 -2\n", "5")   # [-1,3,5,-2]=5
+w("op10_11_maximum_divisible_subarray_negative", "2 5\n-10 3\n", "-10")  # negative answer
+w("op10_11_maximum_divisible_subarray_whole", "3 4\n3 -1 2\n", "4")   # whole array
+w("op10_11_maximum_divisible_subarray_none", "2 7\n1 2\n", "0")       # no hit exists
+
+# ---- op10_12 Balanced Bits ----------------------------------------------------
+w("op10_12_balanced_bits", "4\n1 0 0 1\n", "3")             # [1,0],[0,1],[1,0,0,1]
+w("op10_12_balanced_bits_single", "1\n0\n", "0")            # one bit, nothing balanced
+w("op10_12_balanced_bits_zeros", "3\n0 0 0\n", "0")         # all same bit
+w("op10_12_balanced_bits_alternating", "3\n1 0 1\n", "2")   # [1,0] and [0,1]
+
+# ---- op10_13 Maximum Divisible Span -----------------------------------------
+w("op10_13_maximum_divisible_span", "4 5\n3 2 -1 4\n", "5 0 1")       # tie -> smaller r
+w("op10_13_maximum_divisible_span_seed", "1 5\n5\n", "5 0 0")         # seed {-1}: l = -1 + 1
+w("op10_13_maximum_divisible_span_tie", "2 5\n5 0\n", "5 0 0")        # [5] beats [5,0] on r
+w("op10_13_maximum_divisible_span_negative", "2 5\n-10 3\n", "-10 0 0")  # negative answer
+w("op10_13_maximum_divisible_span_none", "2 7\n1 2\n", "0 -1 -1")     # no hit exists
 
 # ---- reference templates (hand-computed, brute-checked above) ------------
 w("ref_two_pointers", "9\n1 8 6 2 5 4 8 3 7\n", "49")        # classic example

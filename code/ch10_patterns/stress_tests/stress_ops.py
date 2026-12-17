@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Stress test: all nine OP programs against independent oracles.
+"""Stress test: all thirteen OP programs against independent oracles.
 
 op10_1 closest pair sum   : O(n^2) pair scan (signed values)
 op10_2 shortest run       : O(n^2) window scan (positives)
@@ -10,6 +10,10 @@ op10_6 closest subset sum : full 2^n subset enumeration (n <= 12)
 op10_7 maximum xor subset : full 2^n subset enumeration (n <= 12)
 op10_8 k-th pair sum      : sorted all-pairs-sums list (n <= 30, small vals)
 op10_9 divisible by k     : O(n^2) signed window-sum count (mixed signs)
+op10_10 longest divisible : O(n^2) signed window scan (dense + large-k)
+op10_11 max divisible     : O(n^2) signed window-sum max (dense + large-k)
+op10_12 balanced bits     : O(n^2) mapped-sum window count
+op10_13 max span          : O(n^2) signed window scan, (sum,l,r) + tie-break
 
 Usage: python3 stress_ops.py [iterations]   (default 300)
 """
@@ -116,6 +120,61 @@ def o_divisible_k(a, k):
             if s % k == 0:
                 cnt += 1
     return cnt
+
+
+def o_longest_divisible(a, k):
+    """Length of the longest subarray whose sum is divisible by k, or 0."""
+    best = 0
+    for i in range(len(a)):
+        s = 0
+        for j in range(i, len(a)):
+            s += a[j]
+            if s % k == 0 and j - i + 1 > best:
+                best = j - i + 1
+    return best
+
+
+def o_max_divisible(a, k):
+    """Maximum divisible subarray sum, or 0 if no subarray is divisible.
+    None-vs-zero keeps a negative answer distinguishable from 'no hit'."""
+    best = None
+    for i in range(len(a)):
+        s = 0
+        for j in range(i, len(a)):
+            s += a[j]
+            if s % k == 0 and (best is None or s > best):
+                best = s
+    return 0 if best is None else best
+
+
+def o_balanced_bits(a):
+    """Count subarrays with an equal number of 0s and 1s."""
+    cnt = 0
+    for i in range(len(a)):
+        s = 0
+        for j in range(i, len(a)):
+            s += 1 if a[j] else -1
+            if s == 0:
+                cnt += 1
+    return cnt
+
+
+def o_max_span(a, k):
+    """(sum, l, r) of the max-sum divisible subarray; ties prefer the
+    smaller r, then the smaller l.  Candidate-list-plus-key selection —
+    a different coding from the literal rule in tests/make_fixtures.py,
+    which replaces the best in place."""
+    cands = []
+    for l in range(len(a)):
+        s = 0
+        for r in range(l, len(a)):
+            s += a[r]
+            if s % k == 0:
+                cands.append((s, l, r))
+    if not cands:
+        return (0, -1, -1)
+    s, l, r = max(cands, key=lambda c: (c[0], -c[2], -c[1]))
+    return (s, l, r)
 
 
 # ------------------------------------------------------------- harness
@@ -242,5 +301,72 @@ for it in range(ITERS):
     if got != want:
         dump_failure("op10_9", inp, got, want)
 print(f"op10_9_divisible_by_k: {ITERS} OK")
+
+# op10_10 Longest Divisible Subarray: two regimes — dense small k (residues
+# collide often) and large values / k up to 1e9 (sign normalization, 64-bit
+# prefixes).  Regime alternates by iteration parity.
+exe = build("op10_10_longest_divisible_subarray")
+for it in range(ITERS):
+    n = random.randint(1, 12)
+    if it % 2:
+        a = [random.randint(-10**9, 10**9) for _ in range(n)]
+        k = random.randint(1, 10**9)
+    else:
+        a = [random.randint(-20, 20) for _ in range(n)]
+        k = random.randint(1, 12)
+    inp = f"{n} {k}\n{' '.join(map(str, a))}\n"
+    got = run(exe, inp).strip()
+    want = str(o_longest_divisible(a, k))
+    if got != want:
+        dump_failure("op10_10", inp, got, want)
+print(f"op10_10_longest_divisible_subarray: {ITERS} OK")
+
+# op10_11 Maximum Divisible Subarray: same two regimes as op10_10
+exe = build("op10_11_maximum_divisible_subarray")
+for it in range(ITERS):
+    n = random.randint(1, 12)
+    if it % 2:
+        a = [random.randint(-10**9, 10**9) for _ in range(n)]
+        k = random.randint(1, 10**9)
+    else:
+        a = [random.randint(-20, 20) for _ in range(n)]
+        k = random.randint(1, 12)
+    inp = f"{n} {k}\n{' '.join(map(str, a))}\n"
+    got = run(exe, inp).strip()
+    want = str(o_max_divisible(a, k))
+    if got != want:
+        dump_failure("op10_11", inp, got, want)
+print(f"op10_11_maximum_divisible_subarray: {ITERS} OK")
+
+# op10_12 Balanced Bits: bits only; every mapped window sum stays in [-n, n]
+exe = build("op10_12_balanced_bits")
+for it in range(ITERS):
+    n = random.randint(1, 12)
+    a = [random.randint(0, 1) for _ in range(n)]
+    inp = f"{n}\n{' '.join(map(str, a))}\n"
+    got = run(exe, inp).strip()
+    want = str(o_balanced_bits(a))
+    if got != want:
+        dump_failure("op10_12", inp, got, want)
+print(f"op10_12_balanced_bits: {ITERS} OK")
+
+# op10_13 Maximum Divisible Span: same two regimes as op10_10/op10_11;
+# output is "sum l r", no hit -> "0 -1 -1"
+exe = build("op10_13_maximum_divisible_span")
+for it in range(ITERS):
+    n = random.randint(1, 12)
+    if it % 2:
+        a = [random.randint(-10**9, 10**9) for _ in range(n)]
+        k = random.randint(1, 10**9)
+    else:
+        a = [random.randint(-20, 20) for _ in range(n)]
+        k = random.randint(1, 12)
+    inp = f"{n} {k}\n{' '.join(map(str, a))}\n"
+    got = run(exe, inp).strip()
+    s, l, r = o_max_span(a, k)
+    want = f"{s} {l} {r}"
+    if got != want:
+        dump_failure("op10_13", inp, got, want)
+print(f"op10_13_maximum_divisible_span: {ITERS} OK")
 
 print("\nAll OP stress tests passed.")
