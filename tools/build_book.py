@@ -220,6 +220,21 @@ CHAPTERS = [
      "endgame discipline that protects a working AC.",
      "The keyboarder's job is not to write code fast — it is to write "
      "code once; robustness is not caution, it is throughput."),
+    ("ch20_practice_habit.md", 20, "Building a Practice Habit",
+     "Part VI opens with the between-contest machinery: the durability "
+     "argument (what is scheduled survives, what depends on feeling does "
+     "not), the band-and-growth-zone choice rule (solve-rate bands, the "
+     "edge is the curriculum), the four-step practice loop (attempt → "
+     "struggle → editorial → reimplement from scratch, with thresholds), "
+     "the chapter's arithmetic anchor — an original review scheduler "
+     "implementing the book's spaced-repetition schedule (intervals 1, "
+     "3, 7, 15, 31 days; a miss demotes; five successes graduate; the "
+     "computed review queue is the day's practice plan) — the notebook's "
+     "four sections, upsolving as the growth metric, and the structural "
+     "view of the rating climb.",
+     "Skill is not accumulated by solving problems — it is accumulated "
+     "by repeating what you struggled with, on a schedule, until the "
+     "struggle disappears."),
 ]
 
 GROUPS = [
@@ -269,6 +284,16 @@ GROUPS = [
                      "bound argument, the derived edge list, the "
                      "common-killer catalog, and the endgame discipline "
                      "that protects an AC (Ch. 19). Part V complete."},
+     {"name": "Practice & Training", "label": "PART VI", "ids": [20],
+      "description": "Chapter 20 — the between-contest machinery: the "
+                     "durability argument, the band-and-growth-zone "
+                     "choice rule, the four-step practice loop (attempt, "
+                     "struggle, editorial, reimplement from scratch), the "
+                     "review scheduler that turns the notebook into a "
+                     "computed plan, upsolving as the growth metric, and "
+                     "the structural view of the rating climb. Chapters "
+                     "21 and 22 — the training plan and the resources — "
+                     "complete the part as they land."},
 ]
 
 HOME = {
@@ -278,7 +303,7 @@ HOME = {
              "five-hour contests.",
     "coverFoot": "Concepts → Technique →<br>Strategy.",
     "aside": {"label": "Book status",
-              "text": "Nineteen chapters complete (1–19), every worked example "
+              "text": "Twenty chapters complete (1–20), every worked example "
                       "fixture-tested against runnable code; the full 22-chapter plan "
                       "lives in outline.md."},
 }
@@ -598,7 +623,7 @@ def main():
         print(f"{fname}: {len(blocks)} blocks {kinds} ({lessons[-1]['words']} words)")
 
     volume = {"day": 1, "title": "Competitive Programming — A Team's Handbook",
-              "status": "In progress — 19 of 22 chapters complete",
+              "status": "In progress — 20 of 22 chapters complete",
               "home": HOME, "groups": GROUPS, "lessons": lessons}
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(volume, ensure_ascii=False, separators=(",", ":")),
